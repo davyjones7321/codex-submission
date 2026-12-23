@@ -4,6 +4,7 @@ from contextlib import closing
 from io import BytesIO
 from math import ceil, isfinite
 from pathlib import Path
+import base64
 import hashlib
 import os
 import re
@@ -155,6 +156,14 @@ def check_stream(obj, remaining):
     encoding = obj.get("/Filter")
     if isinstance(encoding, IndirectObject):
         encoding = encoding.get_object()
+    if isinstance(encoding, ArrayObject):
+        encoding = [item.get_object() if isinstance(item, IndirectObject) else item for item in encoding]
+    if encoding == ["/ASCII85Decode", "/FlateDecode"]:
+        try:
+            data = base64.a85decode(data, adobe=True)
+        except ValueError:
+            raise Unsupported("invalid_pdf_stream") from None
+        encoding = "/FlateDecode"
     if encoding == "/FlateDecode":
         decoder = zlib.decompressobj()
         count = 0

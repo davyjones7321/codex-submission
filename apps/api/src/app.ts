@@ -148,6 +148,7 @@ export function createApp(service: MeteringService, options: {
     return c.json(errorBody(fault, c.var.requestId), fault.status);
   });
   app.notFound(c => c.json(errorBody(new ApiError(404, "not_found", "The resource is unavailable."), c.var.requestId), 404));
+  app.get("/health", c => c.json({ status: "ok" }));
   const owner = options.owner && new OwnerAccounts(service,options.owner);
   owner?.register(app,json,options.payments,() => options.onError?.("order-provider"));
   const payment = options.payments;
