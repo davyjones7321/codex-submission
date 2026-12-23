@@ -2,117 +2,108 @@
 
 First-party GST invoice extraction pilot (`in.gst_invoice.extract`) for Indian AP and ERP teams, exposed over Hono REST v1 and Streamable HTTP MCP (`search_tools`, `call_tool`, `get_balance`).
 
-The executable specification lives in [evaluation-and-spec-1.md](evaluation-and-spec-1.md). Architectural and compliance decisions are recorded in [DECISIONS.md](DECISIONS.md).
+## Repository Structure
 
-## Run locally
+| Path | Description |
+| --- | --- |
+| `apps/api` | `@agent-store/api` — Hono REST v1 and Streamable HTTP MCP server, coordinator, payment/Razorpay handlers, owner auth, upload sealing, and worker clients (`src/data-worker-client.ts`, `src/invoice-worker.ts`, `src/python-adapter.ts`). |
+| `apps/web` | `@agent-store/web` — Next.js 16 owner dashboard (`app/auth`, `app/checkout`, `app/gateway`, `app/owner`, interactive playground). |
+| `packages/shared` | `@agent-store/shared` — Versioned contracts, AJV schemas, IST budget-date helpers, request digesting, and tool definitions (`src/tools-v1.ts`, `src/invoice-v1.ts`, `src/data-tools-v1.ts`, `src/mcp-v1.ts`, `src/rest-v1.ts`). |
+| `workers/invoice` | Offline Python 3.13 GST invoice parser and OCR worker (`documents.py`, `evidence.py`, `extract.py`, `worker.py`). See [workers/invoice/README.md](workers/invoice/README.md). |
+| `db/migrations` | Ordered PostgreSQL 17 migrations (`001_initial.sql` through `011_data_tools_and_sync_payloads.sql`). |
+| `db/tests` | PostgreSQL schema, ledger, and row-level security test runner (`run-postgres.mjs`). |
+| `docker/postgres` | Local Docker PostgreSQL initialization SQL (`01-init.sql`). |
+| `scripts` | Local bootstrap (`setup-local.mjs`) and test-mode tenant seed (`seed-dev.mjs`). |
+| `tests` | Root harness tests (`run-cycle.test.mjs`). |
+| `.codex` | Three-agent cycle runner and evidence artifacts. |
 
-### Prerequisites
-- **Node.js** `24.15.x` and **pnpm** `9.15.4`
-- **Docker** (Desktop on Windows, Engine on Linux) for local PostgreSQL 17 — *or* a managed PostgreSQL 17 connection string in `.env`
-- **Optional (for full invoice OCR worker):** Python `3.13` with pinned requirements and Tesseract `eng.traineddata` (see [workers/invoice/README.md](workers/invoice/README.md)). If Python 3.13 or OCR weights are missing, root `pnpm build`, `pnpm typecheck`, and `pnpm test` print a loud warning and skip the worker instead of failing.
+## Prerequisites
 
-### One-command setup
+- **Node.js** `24.15.x` (`>=24.15.0 <25`)
+- **pnpm** `9.15.4`
+- **PostgreSQL 17** — via Docker (`docker-compose.yml`) or a managed PostgreSQL 17 connection string in `.env`
+- **Optional (for invoice OCR worker tests):** Python `3.13` with pinned requirements and Tesseract `eng.traineddata` (see [workers/invoice/README.md](workers/invoice/README.md)). If missing, root `pnpm build`, `pnpm typecheck`, and `pnpm test` print a warning and skip the worker checks.
+- **Optional (for PostgreSQL test runner):** `initdb`, `pg_ctl`, and `psql` on `PATH`, or `POSTGRES_BIN` set to their directory.
+
+## Local Setup
+
 ```bash
 pnpm install --frozen-lockfile
 pnpm setup:local
 ```
 
-`pnpm setup:local` will:
+`pnpm setup:local` runs `scripts/setup-local.mjs` to:
 1. Verify Node 24 and pnpm are installed.
 2. Generate `.env` from `.env.example` with fresh random 64-character hex secrets (never overwrites an existing `.env`).
 3. Create the private upload directory (`TRANSIENT_UPLOAD_DIR`, mode `0700` on POSIX).
-4. Start PostgreSQL 17 via `docker compose` (with least-privilege login roles `agent_store_api`, `agent_store_coordinator`, and `agent_store_payments` created by `docker/postgres/01-init.sql`), or exit with exact fallback instructions if Docker is unavailable.
-5. Run all ordered migrations in `db/migrations/`.
+4. Start PostgreSQL 17 via `docker compose` (initializing least-privilege roles from `docker/postgres/01-init.sql`).
+5. Apply all ordered migrations in `db/migrations/`.
 
-### Build, seed, and start API + Web
+## Build, Seed, and Run
+
 ```bash
 pnpm build
 pnpm seed:dev
 ```
 
-`pnpm seed:dev` runs in **test mode only** (refuses to run if `RAZORPAY_ENVIRONMENT=live`), enables `in.gst_invoice.extract` admission, creates a dev tenant with a 10,000 paise (₹100.00) credit lot via `fund_purchase()`, and prints a working API key plus `curl` and MCP commands.
+`pnpm seed:dev` runs in **test mode only** (refuses to run if `RAZORPAY_ENVIRONMENT=live`). It enables `in.gst_invoice.extract` admission, creates a dev tenant with a 10,000 paise (₹100.00) credit lot via `fund_purchase()`, and prints a working API key along with sample `curl` and MCP commands.
 
 Start the API (loads `.env` via Node 24 `--env-file`):
+
 ```bash
 node --env-file=.env apps/api/dist/server.js
 ```
 
-Start the web dashboard (separate terminal):
+Start the web dashboard in a separate terminal:
+
 ```bash
 pnpm --filter @agent-store/web dev
 ```
 
-Verify the running API with the printed key:
+Verify the running API:
+
 ```bash
 curl -s http://127.0.0.1:3001/health
+curl -s http://127.0.0.1:3001/health/db
 curl -s -H "Authorization: Bearer <API_KEY>" http://127.0.0.1:3001/v1/tools
 curl -s -H "Authorization: Bearer <API_KEY>" http://127.0.0.1:3001/v1/balance
 ```
 
-### Run the full test suite
-```bash
-pnpm build
-pnpm typecheck
-pnpm test
-```
+## Scripts
 
-What each gate needs:
-- `packages/shared`, `apps/web`, and `tests/run-cycle.test.mjs`: Node 24 + pnpm only.
-- `apps/api` integration tests and `db/tests/run-postgres.mjs`: PostgreSQL server/client binaries (`initdb`, `pg_ctl`, `psql`) on `PATH` or `POSTGRES_BIN` set to their directory.
-- `workers/invoice` tests: Python 3.13 (`INVOICE_PYTHON` if `python3`/`python` is another version), pinned requirements from `workers/invoice/requirements.txt`, and `INVOICE_TESSDATA` pointing to pinned `eng.traineddata`. Missing prerequisites print a loud warning and skip cleanly.
+| Command | Action |
+| --- | --- |
+| `pnpm build` | Builds all workspaces (`pnpm -r --if-present run build`). |
+| `pnpm typecheck` | Runs TypeScript type checking with no emit across all workspaces. |
+| `pnpm test` | Runs `tests/run-cycle.test.mjs`, all workspace test scripts, and `db/tests/run-postgres.mjs`. |
+| `pnpm db:migrate` | Runs `node db/migrate.mjs` to apply ordered SQL migrations. |
+| `pnpm setup:local` | Runs `scripts/setup-local.mjs` for local environment bootstrap. |
+| `pnpm seed:dev` | Runs `scripts/seed-dev.mjs` to seed a test-mode dev tenant and API key. |
 
-> **Production note:** Local Docker PostgreSQL (`docker-compose.yml`) is strictly for development and testing. In production, use a managed external PostgreSQL 17 instance with automated backups and point-in-time recovery (PITR), separate strong role passwords, and full PA/CA/counsel sign-off before enabling live Razorpay collection (`RAZORPAY_LIVE_APPROVED` remains `false`).
+What the test gates require:
+- `@agent-store/shared`, `@agent-store/web`, and `tests/run-cycle.test.mjs`: Node 24 + pnpm only.
+- `@agent-store/api` and `db/tests/run-postgres.mjs`: PostgreSQL binaries (`initdb`, `pg_ctl`, `psql`) on `PATH` or via `POSTGRES_BIN`.
+- `workers/invoice`: Python 3.13 (`INVOICE_PYTHON`), pinned `requirements.txt`, and `INVOICE_TESSDATA` pointing to the directory containing pinned `eng.traineddata`.
 
-## Data Worker tools & HMAC auth (Phase 2)
+## Tool Catalogue in This Repo
 
-Five versioned synchronous data tools are registered in `packages/shared/src/tools-v1.ts` and seeded by `db/migrations/011_data_tools_and_sync_payloads.sql`:
+- **Async invoice extraction** (`db/migrations/003_invoice_catalogue.sql`): `in.gst_invoice.extract` (250 paise per verified physical page, 1–5 pages).
+- **Synchronous data tools** (`packages/shared/src/tools-v1.ts`, `db/migrations/011_data_tools_and_sync_payloads.sql`), invoked via HMAC-signed requests from `apps/api/src/data-worker-client.ts` using `X-AGW-Key-Id`, `X-AGW-Timestamp`, `X-AGW-Nonce`, and `X-AGW-Signature`:
+  - `in.identity.validate` (10 paise, enabled)
+  - `in.regulatory.updates` (50 paise, enabled)
+  - `in.compliance.deadlines` (25 paise, enabled)
+  - `in.markets.rates` (10 paise, disabled by default)
+  - `in.agri.mandi_prices` (25 paise, disabled by default)
 
-| Tool ID | Price (paise) | Max units | Default status |
-| --- | --- | --- | --- |
-| `in.identity.validate` | 10 | 1 | Enabled (structural only; PAN has no documented public checksum) |
-| `in.regulatory.updates` | 50 | 1 | Enabled (`<= 9h` freshness; stale = ₹0) |
-| `in.compliance.deadlines` | 25 | 1 | Enabled |
-| `in.markets.rates` | 10 | 1 | **Disabled** (`admission_enabled=false`) |
-| `in.agri.mandi_prices` | 25 | 1 | **Disabled** (`admission_enabled=false`) |
+## Docker and Deployment Files
 
-### Security warning — public free Worker access is a metering bypass
-> **Decision required (default: close paid endpoints):** If the upstream Cloudflare Worker exposes `/v1/validate/*`, `/v1/regulatory/*`, `/v1/calendar/*`, `/v1/rates/*`, or `/v1/mandi/*` publicly without authentication, callers can bypass Agent Store metering entirely. Close those paid endpoints on the Worker to signed gateway requests only (keep discovery docs such as `/health`, `/llms.txt`, and `/agent-card` public, or intentionally keep a strictly rate-limited free tier).
+- `docker-compose.yml`: Local development/test PostgreSQL 17 only (not for production).
+- `apps/api/Dockerfile`, `apps/web/Dockerfile`, `workers/invoice/Dockerfile`: Container definitions for each service.
+- `render.yaml`: Render service manifest for `agent-store-api` (uses external managed PostgreSQL environment variables and keeps `RAZORPAY_ENVIRONMENT=test`).
 
-### Gateway HMAC signing headers
-Every outbound call from `apps/api/src/data-worker-client.ts` includes:
-- `X-AGW-Key-Id` (default `gateway-v1`)
-- `X-AGW-Timestamp` (Unix seconds, ±300s skew window)
-- `X-AGW-Nonce` (UUIDv4, single-use)
-- `X-AGW-Signature` (lowercase hex `HMAC-SHA256(DATA_WORKER_HMAC_SECRET, method + "\n" + pathAndQuery + "\n" + sha256Hex(body) + "\n" + timestamp + "\n" + nonce + "\n" + keyId)`)
+## Documentation
 
-### Worker-side verification snippet (Cloudflare Worker)
-Deploy this check in the Worker repo before paid endpoints (use a Durable Object or D1 atomic insert for `claimNonce`, not KV):
-
-```ts
-async function verifyGatewayHmac(req: Request, secret: string, claimNonce: (n: string) => Promise<boolean>) {
-  const keyId = req.headers.get("X-AGW-Key-Id");
-  const ts = req.headers.get("X-AGW-Timestamp");
-  const nonce = req.headers.get("X-AGW-Nonce");
-  const sig = req.headers.get("X-AGW-Signature");
-  if (!keyId || !ts || !nonce || !sig || !/^\d{10}$/.test(ts) || !/^[0-9a-f]{64}$/.test(sig)) {
-    return new Response("unauthorized", { status: 401 });
-  }
-  if (Math.abs(Math.floor(Date.now() / 1000) - Number(ts)) > 300) {
-    return new Response("timestamp_expired", { status: 401 });
-  }
-  const url = new URL(req.url);
-  const body = new Uint8Array(await req.clone().arrayBuffer());
-  const hashBuf = await crypto.subtle.digest("SHA-256", body);
-  const bodyHash = [...new Uint8Array(hashBuf)].map(b => b.toString(16).padStart(2, "0")).join("");
-  const msg = `${req.method.toUpperCase()}\n${url.pathname}${url.search}\n${bodyHash}\n${ts}\n${nonce}\n${keyId}`;
-  const key = await crypto.subtle.importKey(
-    "raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["verify"],
-  );
-  const sigBytes = new Uint8Array(sig.match(/.{2}/g)!.map(h => parseInt(h, 16)));
-  if (!(await crypto.subtle.verify("HMAC", key, sigBytes, new TextEncoder().encode(msg)))) {
-    return new Response("invalid_signature", { status: 401 });
-  }
-  if (!(await claimNonce(nonce))) return new Response("nonce_replayed", { status: 401 });
-  return null; // authorized
-}
-```
+- [evaluation-and-spec-1.md](evaluation-and-spec-1.md) — Executable specification.
+- [DECISIONS.md](DECISIONS.md) — Architectural, payment, and compliance decisions.
+- [AGENTS.md](AGENTS.md) — Development rules and three-agent cycle contract.
+- [workers/invoice/README.md](workers/invoice/README.md) — Python 3.13 worker setup and pinned dependencies.
