@@ -154,3 +154,179 @@ test("data worker client enforces freshness, 5xx, timeout, and closed schema che
     result_expires_at: new Date(Date.now() + 86_400_000).toISOString(),
   }), false);
 });
+
+test("in.identity.validate maps live Worker fixture shape for GSTIN, PAN, and IFSC (valid + invalid)", async () => {
+  const secret = randomBytes(32).toString("hex");
+  const fixtures = [
+    {
+      name: "gstin valid",
+      input: { kind: "gstin", value: "27aapfu0939f1zv" },
+      body: {
+        data: {
+          input: "27aapfu0939f1zv",
+          normalized: "27AAPFU0939F1ZV",
+          valid: true,
+          checks: { format_ok: true, state_code_recognized: true, embedded_pan_ok: true, checksum_ok: true },
+          decoded: {
+            state_code: "27",
+            state_name: "Maharashtra",
+            pan: "AAPFU0939F",
+            pan_entity_type: "Firm / Limited Liability Partnership",
+            entity_number: "1",
+            check_digit: "V",
+          },
+          expected_check_digit: "V",
+          note: "valid=true means the GSTIN is structurally correct.",
+        },
+        meta: { dataset: "validate_gstin", computed: true, fresh_data_required: false },
+      },
+      assertData: d => {
+        assert.equal(d.kind, "gstin");
+        assert.equal(d.value, "27AAPFU0939F1ZV");
+        assert.equal(d.valid, true);
+        assert.equal(d.state_code, "27");
+        assert.equal(d.state_name, "Maharashtra");
+        assert.equal(d.pan, "AAPFU0939F");
+        assert.equal(d.entity_type, "Firm / Limited Liability Partnership");
+        assert.equal(d.checks.checksum_ok, true);
+      },
+    },
+    {
+      name: "gstin invalid checksum",
+      input: { kind: "gstin", value: "27AAPFU0939F1ZW" },
+      body: {
+        data: {
+          input: "27AAPFU0939F1ZW",
+          normalized: "27AAPFU0939F1ZW",
+          valid: false,
+          checks: { format_ok: true, state_code_recognized: true, embedded_pan_ok: true, checksum_ok: false },
+          decoded: {
+            state_code: "27",
+            state_name: "Maharashtra",
+            pan: "AAPFU0939F",
+            pan_entity_type: "Firm / Limited Liability Partnership",
+            entity_number: "1",
+            check_digit: "W",
+          },
+          expected_check_digit: "V",
+          note: "valid=true means the GSTIN is structurally correct.",
+        },
+        meta: { dataset: "validate_gstin", computed: true, fresh_data_required: false },
+      },
+      assertData: d => {
+        assert.equal(d.kind, "gstin");
+        assert.equal(d.valid, false);
+        assert.equal(d.checks.checksum_ok, false);
+        assert.equal(d.checks.expected_check_digit, "V");
+        assert.match(d.reason, /expected V/);
+      },
+    },
+    {
+      name: "pan valid",
+      input: { kind: "pan", value: "abcpe1234f" },
+      body: {
+        data: {
+          input: "abcpe1234f",
+          normalized: "ABCPE1234F",
+          valid: true,
+          decoded: { entity_type_code: "P", entity_type: "Individual / Person", name_initial: "E" },
+          note: "PAN has no public checksum.",
+        },
+        meta: { dataset: "validate_pan", computed: true, fresh_data_required: false },
+      },
+      assertData: d => {
+        assert.equal(d.kind, "pan");
+        assert.equal(d.value, "ABCPE1234F");
+        assert.equal(d.valid, true);
+        assert.equal(d.entity_type, "Individual / Person");
+        assert.equal(d.checks.format_ok, true);
+        assert.equal(d.checks.entity_type_code, "P");
+      },
+    },
+    {
+      name: "pan invalid",
+      input: { kind: "pan", value: "ABCXE1234F" },
+      body: {
+        data: {
+          input: "ABCXE1234F",
+          normalized: "ABCXE1234F",
+          valid: false,
+          decoded: null,
+          note: "PAN has no public checksum.",
+        },
+        meta: { dataset: "validate_pan", computed: true, fresh_data_required: false },
+      },
+      assertData: d => {
+        assert.equal(d.kind, "pan");
+        assert.equal(d.valid, false);
+        assert.equal(d.checks.format_ok, false);
+      },
+    },
+    {
+      name: "ifsc valid",
+      input: { kind: "ifsc", value: "sbin0001234" },
+      body: {
+        data: {
+          input: "sbin0001234",
+          normalized: "SBIN0001234",
+          valid: true,
+          decoded: { bank_code: "SBIN", bank_name: "State Bank of India", branch_code: "001234" },
+          note: "Structural IFSC check only.",
+        },
+        meta: { dataset: "validate_ifsc", computed: true, fresh_data_required: false },
+      },
+      assertData: d => {
+        assert.equal(d.kind, "ifsc");
+        assert.equal(d.value, "SBIN0001234");
+        assert.equal(d.valid, true);
+        assert.equal(d.bank_code, "SBIN");
+        assert.equal(d.branch_code, "001234");
+        assert.equal(d.checks.format_ok, true);
+      },
+    },
+    {
+      name: "ifsc invalid",
+      input: { kind: "ifsc", value: "SBIN1001234" },
+      body: {
+        data: {
+          input: "SBIN1001234",
+          normalized: "SBIN1001234",
+          valid: false,
+          decoded: null,
+          note: "Structural IFSC check only.",
+        },
+        meta: { dataset: "validate_ifsc", computed: true, fresh_data_required: false },
+      },
+      assertData: d => {
+        assert.equal(d.kind, "ifsc");
+        assert.equal(d.valid, false);
+        assert.equal(d.checks.format_ok, false);
+      },
+    },
+  ];
+
+  for (const fx of fixtures) {
+    const dispatch = createDataWorkerDispatch({
+      baseUrl: "https://worker.example.test",
+      hmacSecret: secret,
+      fetchImpl: async () => new Response(JSON.stringify(fx.body), { status: 200 }),
+    });
+    const res = await dispatch(IDENTITY_VALIDATE_TOOL_ID, fx.input, new AbortController().signal);
+    assert.equal(res.outcome, "accepted", `${fx.name} should be accepted`);
+    assert.equal(validateToolResultV1(IDENTITY_VALIDATE_TOOL_ID, res.result), true, `${fx.name} should validate`);
+    assert.equal(res.result.verification_level, "structural");
+    assert.equal(res.result.stale, false);
+    fx.assertData(res.result.data);
+  }
+
+  // Malformed response missing valid/kind => result_not_verified (0 charge).
+  const badDispatch = createDataWorkerDispatch({
+    baseUrl: "https://worker.example.test",
+    hmacSecret: secret,
+    fetchImpl: async () => new Response(JSON.stringify({ data: {} }), { status: 200 }),
+  });
+  assert.deepEqual(
+    await badDispatch(IDENTITY_VALIDATE_TOOL_ID, { kind: "gstin", value: "" }, new AbortController().signal),
+    { outcome: "failed", reason_codes: ["result_not_verified"] },
+  );
+});

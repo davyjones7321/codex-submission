@@ -149,6 +149,15 @@ export function createApp(service: MeteringService, options: {
   });
   app.notFound(c => c.json(errorBody(new ApiError(404, "not_found", "The resource is unavailable."), c.var.requestId), 404));
   app.get("/health", c => c.json({ status: "ok" }));
+  app.get("/health/db", async c => {
+    const started = Date.now();
+    try {
+      await service.pool.query("SELECT 1");
+      return c.json({ status: "ok", latency_ms: Date.now() - started }, 200);
+    } catch {
+      return c.json({ status: "degraded", latency_ms: Date.now() - started }, 503);
+    }
+  });
   const owner = options.owner && new OwnerAccounts(service,options.owner);
   owner?.register(app,json,options.payments,() => options.onError?.("order-provider"));
   const payment = options.payments;

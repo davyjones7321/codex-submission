@@ -149,29 +149,70 @@ function sourceString(meta: Record<string, unknown>, fallback: string): string {
   return fallback;
 }
 
-function normalizeResponse(toolId: string, body: Record<string, unknown>): Completion {
+function normalizeResponse(toolId: string, body: Record<string, unknown>, payload?: unknown): Completion {
   const data = (body.data && typeof body.data === "object" ? body.data : {}) as Record<string, unknown>;
   const meta = (body.meta && typeof body.meta === "object" ? body.meta : {}) as Record<string, unknown>;
 
   let result: unknown;
   switch (toolId) {
     case IDENTITY_VALIDATE_TOOL_ID: {
+      const req = (payload && typeof payload === "object" ? payload : {}) as Partial<IdentityValidateInputV1>;
+      const dataset = typeof meta.dataset === "string" && meta.dataset.startsWith("validate_")
+        ? meta.dataset.slice("validate_".length)
+        : undefined;
+      const kind = data.kind ?? dataset ?? req.kind;
+      const value = data.value ?? data.normalized ?? data.input ?? req.value;
+      const valid = typeof data.valid === "boolean" ? data.valid : Boolean(data.valid);
       const note = typeof data.note === "string" && data.note.trim()
         ? data.note.slice(0, 512)
         : "Structural validation only. PAN has no documented public checksum. Not a registry lookup.";
-      const checks = (data.checks && typeof data.checks === "object" && !Array.isArray(data.checks))
-        ? data.checks
+
+      const checks: Record<string, boolean | string | null> = {};
+      if (data.checks && typeof data.checks === "object" && !Array.isArray(data.checks)) {
+        for (const [k, v] of Object.entries(data.checks as Record<string, unknown>)) {
+          if (typeof v === "boolean" || v === null) checks[k] = v;
+          else if (typeof v === "string") checks[k] = v.slice(0, 128);
+        }
+      } else {
+        checks.format_ok = valid;
+      }
+
+      const decoded = (data.decoded && typeof data.decoded === "object" && !Array.isArray(data.decoded))
+        ? data.decoded as Record<string, unknown>
         : {};
+      if (typeof decoded.entity_type_code === "string") {
+        checks.entity_type_code = decoded.entity_type_code.slice(0, 128);
+      }
+      if (typeof data.expected_check_digit === "string" && !checks.checksum_ok && valid === false) {
+        checks.expected_check_digit = data.expected_check_digit.slice(0, 128);
+      }
+
       const mapped: Record<string, unknown> = {
-        kind: data.kind,
-        value: data.value,
-        valid: Boolean(data.valid),
+        kind,
+        value: typeof value === "string" ? value.slice(0, 40) : value,
+        valid,
         checks,
         note,
       };
-      for (const k of ["reason", "state_code", "state_name", "entity_type", "pan", "bank_code", "branch_code"]) {
-        if (k in data && data[k] !== undefined) mapped[k] = data[k];
+      if (typeof data.reason === "string" && data.reason.trim()) {
+        mapped.reason = data.reason.slice(0, 256);
+      } else if (valid === false && typeof data.expected_check_digit === "string" && checks.checksum_ok === false) {
+        mapped.reason = `Invalid check digit (expected ${data.expected_check_digit.slice(0, 8)})`;
       }
+
+      const stateCode = data.state_code ?? decoded.state_code;
+      const stateName = data.state_name ?? decoded.state_name;
+      const entityType = data.entity_type ?? decoded.entity_type ?? decoded.pan_entity_type;
+      const pan = data.pan ?? decoded.pan;
+      const bankCode = data.bank_code ?? decoded.bank_code;
+      const branchCode = data.branch_code ?? decoded.branch_code;
+      if (stateCode !== undefined && (typeof stateCode === "string" || stateCode === null)) mapped.state_code = stateCode;
+      if (stateName !== undefined && (typeof stateName === "string" || stateName === null)) mapped.state_name = stateName;
+      if (entityType !== undefined && (typeof entityType === "string" || entityType === null)) mapped.entity_type = entityType;
+      if (pan !== undefined && (typeof pan === "string" || pan === null)) mapped.pan = pan;
+      if (bankCode !== undefined && (typeof bankCode === "string" || bankCode === null)) mapped.bank_code = bankCode;
+      if (branchCode !== undefined && (typeof branchCode === "string" || branchCode === null)) mapped.branch_code = branchCode;
+
       result = {
         fetched_at: toUtcIso(meta.fetched_at),
         stale: false,
@@ -358,6 +399,6 @@ export function createDataWorkerDispatch(config: DataWorkerConfig): DispatchSync
     if (!body || typeof body !== "object" || Array.isArray(body)) {
       return { outcome: "failed", reason_codes: ["result_not_verified"] };
     }
-    return normalizeResponse(toolId, body as Record<string, unknown>);
+    return normalizeResponse(toolId, body as Record<string, unknown>, payload);
   };
 }
