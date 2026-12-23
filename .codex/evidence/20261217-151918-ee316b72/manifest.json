@@ -1,0 +1,15 @@
+{
+    "run_id":  "20261217-151918-ee316b72",
+    "task":  "Local Dev Runner: Add a safe local-only development setup so the owner can run the full stack on Windows and test it in the browser: 1) Add .env.example at repo root documenting all API, Web, DB, OIDC, Razorpay, and Invoice Worker env vars. 2) Add a root \u0027dev:local\u0027 script (e.g. scripts/dev-local.mjs) that boots a local PostgreSQL 17 cluster via POSTGRES_BIN in a local .dev-data/ directory (gitignored), applies db/migrations/001..010 idempotently, optionally seeds a fabricated local owner account and local test OIDC/Razorpay-test stubs strictly when DEV_LOCAL_MODE=1 (never enabled in production builds/routes), wires the local Python invoice worker adapter (workers/invoice), and starts both apps/api and apps/web on localhost (e.g. 3001 and 3000). 3) Add a smoke test verifying the local dev runner starts, serves / and /owner and /v1/tools, and shuts down cleanly, plus a short \u0027Local testing\u0027 section in README.md or DECISIONS.md. Ensure pnpm build, pnpm test (with POSTGRES_BIN and INVOICE_TESSDATA), and pnpm typecheck all exit 0.",
+    "started_at":  "2026-12-17T15:19:18.1775991Z",
+    "finished_at":  "2026-12-17T15:21:04.2429376Z",
+    "exit_code":  1,
+    "final_verdict":  "error",
+    "iterations_run":  1,
+    "evidence_dir":  "C:\\Users\\DavyJ\\Desktop\\agent-store\\.codex\\evidence\\20261217-151918-ee316b72",
+    "models":  {
+                   "coder":  "gpt-6.2-sol (medium)",
+                   "evaluator":  "gpt-6.2-astra (high)",
+                   "optimizer":  "gpt-6.2-astra (high)"
+               }
+}
