@@ -1,5 +1,6 @@
-# Local dev/test PostgreSQL 17 only.
-# For production, use a managed external PostgreSQL instance with backups and PITR.
+# Local dev/test full stack ONLY (PostgreSQL 17 + migrations + API/worker + Web UI).
+# For production, use a managed external PostgreSQL instance with backups/PITR,
+# unique random 64-hex secrets, and separate strong role passwords.
 services:
   postgres:
     image: postgres:17-alpine
@@ -18,6 +19,61 @@ services:
       interval: 2s
       timeout: 5s
       retries: 20
+
+  migrate:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    image: agent-store-api:local
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      MIGRATION_DATABASE_URL: postgres://postgres:postgres@postgres:5432/agent_store
+    command: ["node", "db/migrate.mjs"]
+    restart: "no"
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    image: agent-store-api:local
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      NODE_ENV: development
+      HOST: "0.0.0.0"
+      PORT: "3001"
+      DATABASE_URL: postgres://agent_store_api:agent_store_api@postgres:5432/agent_store
+      COORDINATOR_DATABASE_URL: postgres://agent_store_coordinator:agent_store_coordinator@postgres:5432/agent_store
+      MCP_ALLOWED_ORIGINS: http://localhost:3000
+      # Dev-only defaults; override in .env for custom values.
+      CONTENT_ENCRYPTION_KEY: ${CONTENT_ENCRYPTION_KEY:-1111111111111111111111111111111111111111111111111111111111111111}
+      API_KEY_HMAC_KEY: ${API_KEY_HMAC_KEY:-2222222222222222222222222222222222222222222222222222222222222222}
+      REQUEST_HMAC_KEY: ${REQUEST_HMAC_KEY:-3333333333333333333333333333333333333333333333333333333333333333}
+      RAZORPAY_ENVIRONMENT: test
+      RAZORPAY_LIVE_APPROVED: "false"
+    ports:
+      - "3001:3001"
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    image: agent-store-web:local
+    restart: unless-stopped
+    depends_on:
+      - api
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      AGENT_STORE_API_URL: http://api:3001
+    ports:
+      - "3000:3000"
 
 volumes:
   agent_store_pgdata:

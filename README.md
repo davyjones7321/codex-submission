@@ -1,6 +1,81 @@
 # Agent Store (India)
 
-First-party GST invoice extraction pilot (`in.gst_invoice.extract`) for Indian AP and ERP teams, exposed over Hono REST v1 and Streamable HTTP MCP (`search_tools`, `call_tool`, `get_balance`).
+First-party GST invoice extraction pilot (`in.gst_invoice.extract`) for Indian AP and ERP teams, exposed over Hono REST v1 and Streamable HTTP MCP (`search_tools`, `call_tool`, `get_balance`), with a Next.js owner dashboard and an offline Python 3.13 + Tesseract OCR invoice worker.
+
+## Quick Start with Docker (Recommended)
+
+Run the entire stack (**PostgreSQL 17 + migrations + API/Python OCR worker + Next.js web UI**) in one command with Docker:
+
+```bash
+docker compose up --build
+```
+
+Services started:
+- **Web Dashboard:** http://localhost:3000
+- **API & MCP Server:** http://localhost:3001
+  - Health check: http://localhost:3001/health
+  - Database check: http://localhost:3001/health/db
+- **PostgreSQL 17:** `localhost:5432` (database `agent_store`, least-privilege roles initialized by `docker/postgres/01-init.sql`)
+
+> **Note:** Default hex keys in `docker-compose.yml` are strictly for local development and testing. Override `CONTENT_ENCRYPTION_KEY`, `API_KEY_HMAC_KEY`, and `REQUEST_HMAC_KEY` via `.env` for anything beyond local testing.
+
+To stop and clean up:
+
+```bash
+docker compose down          # stop containers (keeps database volume)
+docker compose down -v       # stop containers and delete database volume
+```
+
+### Verify the Running Stack
+
+```bash
+curl -s http://127.0.0.1:3001/health
+curl -s http://127.0.0.1:3001/health/db
+```
+
+To seed a test-mode tenant with a 10,000 paise (₹100.00) credit lot and print a working API key (requires Node 24 + pnpm locally while Postgres is running):
+
+```bash
+pnpm install --frozen-lockfile
+pnpm seed:dev
+```
+
+Then test authenticated endpoints with the printed key:
+
+```bash
+curl -s -H "Authorization: Bearer <API_KEY>" http://127.0.0.1:3001/v1/tools
+curl -s -H "Authorization: Bearer <API_KEY>" http://127.0.0.1:3001/v1/balance
+```
+
+## Run Locally Without Full Docker (Node + pnpm + Docker Postgres)
+
+### Prerequisites
+- **Node.js** `24.15.x` (`>=24.15.0 <25`)
+- **pnpm** `9.15.4`
+- **Docker** (for local PostgreSQL 17) — or your own PostgreSQL 17 connection string in `.env`
+- **Optional (for invoice OCR worker tests):** Python `3.13` with pinned requirements and Tesseract `eng.traineddata` (see [workers/invoice/README.md](workers/invoice/README.md)). Missing prerequisites print a warning and skip worker checks.
+- **Optional (for PostgreSQL test runner):** `initdb`, `pg_ctl`, and `psql` on `PATH`, or `POSTGRES_BIN` set to their directory.
+
+### Setup and Run
+
+```bash
+pnpm install --frozen-lockfile
+pnpm setup:local
+pnpm build
+pnpm seed:dev
+```
+
+`pnpm setup:local` verifies Node/pnpm, generates `.env` from `.env.example` with fresh random 64-character hex secrets, creates `TRANSIENT_UPLOAD_DIR`, starts PostgreSQL 17 via Docker Compose, and runs all migrations in `db/migrations/`.
+
+Start the API and web dashboard in separate terminals:
+
+```bash
+# Terminal 1 — API
+node --env-file=.env apps/api/dist/server.js
+
+# Terminal 2 — Web Dashboard
+pnpm --filter @agent-store/web dev
+```
 
 ## Repository Structure
 
@@ -15,61 +90,10 @@ First-party GST invoice extraction pilot (`in.gst_invoice.extract`) for Indian A
 | `docker/postgres` | Local Docker PostgreSQL initialization SQL (`01-init.sql`). |
 | `scripts` | Local bootstrap (`setup-local.mjs`) and test-mode tenant seed (`seed-dev.mjs`). |
 | `tests` | Root harness tests (`run-cycle.test.mjs`). |
-| `.codex` | Three-agent cycle runner and evidence artifacts. |
+| `codex-evidence-pack` | Archived Codex cycle runs (20 runs: manifests, handoffs, evaluation reports, check logs, and git diffs). |
+| `.codex` | Three-agent cycle runner (`run-cycle.ps1`) and report schema (`eval-report.schema.json`). |
 
-## Prerequisites
-
-- **Node.js** `24.15.x` (`>=24.15.0 <25`)
-- **pnpm** `9.15.4`
-- **PostgreSQL 17** — via Docker (`docker-compose.yml`) or a managed PostgreSQL 17 connection string in `.env`
-- **Optional (for invoice OCR worker tests):** Python `3.13` with pinned requirements and Tesseract `eng.traineddata` (see [workers/invoice/README.md](workers/invoice/README.md)). If missing, root `pnpm build`, `pnpm typecheck`, and `pnpm test` print a warning and skip the worker checks.
-- **Optional (for PostgreSQL test runner):** `initdb`, `pg_ctl`, and `psql` on `PATH`, or `POSTGRES_BIN` set to their directory.
-
-## Local Setup
-
-```bash
-pnpm install --frozen-lockfile
-pnpm setup:local
-```
-
-`pnpm setup:local` runs `scripts/setup-local.mjs` to:
-1. Verify Node 24 and pnpm are installed.
-2. Generate `.env` from `.env.example` with fresh random 64-character hex secrets (never overwrites an existing `.env`).
-3. Create the private upload directory (`TRANSIENT_UPLOAD_DIR`, mode `0700` on POSIX).
-4. Start PostgreSQL 17 via `docker compose` (initializing least-privilege roles from `docker/postgres/01-init.sql`).
-5. Apply all ordered migrations in `db/migrations/`.
-
-## Build, Seed, and Run
-
-```bash
-pnpm build
-pnpm seed:dev
-```
-
-`pnpm seed:dev` runs in **test mode only** (refuses to run if `RAZORPAY_ENVIRONMENT=live`). It enables `in.gst_invoice.extract` admission, creates a dev tenant with a 10,000 paise (₹100.00) credit lot via `fund_purchase()`, and prints a working API key along with sample `curl` and MCP commands.
-
-Start the API (loads `.env` via Node 24 `--env-file`):
-
-```bash
-node --env-file=.env apps/api/dist/server.js
-```
-
-Start the web dashboard in a separate terminal:
-
-```bash
-pnpm --filter @agent-store/web dev
-```
-
-Verify the running API:
-
-```bash
-curl -s http://127.0.0.1:3001/health
-curl -s http://127.0.0.1:3001/health/db
-curl -s -H "Authorization: Bearer <API_KEY>" http://127.0.0.1:3001/v1/tools
-curl -s -H "Authorization: Bearer <API_KEY>" http://127.0.0.1:3001/v1/balance
-```
-
-## Scripts
+## Scripts and Verification Gates
 
 | Command | Action |
 | --- | --- |
@@ -95,11 +119,11 @@ What the test gates require:
   - `in.markets.rates` (10 paise, disabled by default)
   - `in.agri.mandi_prices` (25 paise, disabled by default)
 
-## Docker and Deployment Files
+## Deployment Files
 
-- `docker-compose.yml`: Local development/test PostgreSQL 17 only (not for production).
-- `apps/api/Dockerfile`, `apps/web/Dockerfile`, `workers/invoice/Dockerfile`: Container definitions for each service.
-- `render.yaml`: Render service manifest for `agent-store-api` (uses external managed PostgreSQL environment variables and keeps `RAZORPAY_ENVIRONMENT=test`).
+- `docker-compose.yml`: Full local dev/test stack (`postgres`, `migrate`, `api`, `web`).
+- `apps/api/Dockerfile`, `apps/web/Dockerfile`, `workers/invoice/Dockerfile`: Service container definitions.
+- `render.yaml`: Render service manifest for `agent-store-api` (expects external managed PostgreSQL env vars and keeps `RAZORPAY_ENVIRONMENT=test`).
 
 ## Documentation
 
