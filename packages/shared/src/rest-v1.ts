@@ -7,13 +7,40 @@ import {
   invoicePageSchema, invoiceResultShape,
 } from "./invoice-v1.js";
 import type { GstInvoiceInputV1, GstInvoiceResultV1 } from "./invoice-v1.js";
+import {
+  AGRI_MANDI_PRICES_TOOL_ID, COMPLIANCE_DEADLINES_TOOL_ID, IDENTITY_VALIDATE_TOOL_ID,
+  MARKETS_RATES_TOOL_ID, REGULATORY_UPDATES_TOOL_ID,
+  agriMandiPricesInputShape, agriMandiPricesResultShape,
+  complianceDeadlinesInputShape, complianceDeadlinesResultShape,
+  identityValidateInputShape, identityValidateResultShape,
+  marketsRatesInputShape, marketsRatesResultShape,
+  regulatoryUpdatesInputShape, regulatoryUpdatesResultShape,
+} from "./data-tools-v1.js";
+import type {
+  AgriMandiPricesInputV1, AgriMandiPricesResultV1,
+  ComplianceDeadlinesInputV1, ComplianceDeadlinesResultV1,
+  IdentityValidateInputV1, IdentityValidateResultV1,
+  MarketsRatesInputV1, MarketsRatesResultV1,
+  RegulatoryUpdatesInputV1, RegulatoryUpdatesResultV1,
+} from "./data-tools-v1.js";
 
 export const REST_VERSION = 1;
 export const COMMAND_BODY_MAX_BYTES = 16 * 1024;
 export const WEB_READ_TOOL_ID = "in.web.clean_read";
 export const RUN_STATES = ["queued", "running", "succeeded", "failed", "expired"] as const;
 export type RunState = (typeof RUN_STATES)[number];
-export type ToolIdV1 = typeof GST_INVOICE_TOOL_ID | typeof WEB_READ_TOOL_ID;
+
+export const ALL_TOOL_IDS_V1 = [
+  GST_INVOICE_TOOL_ID,
+  WEB_READ_TOOL_ID,
+  IDENTITY_VALIDATE_TOOL_ID,
+  REGULATORY_UPDATES_TOOL_ID,
+  COMPLIANCE_DEADLINES_TOOL_ID,
+  MARKETS_RATES_TOOL_ID,
+  AGRI_MANDI_PRICES_TOOL_ID,
+] as const;
+
+export type ToolIdV1 = (typeof ALL_TOOL_IDS_V1)[number];
 
 export interface WebReadInputV1 { url: string }
 export interface WebReadResultV1 {
@@ -28,7 +55,16 @@ export interface WebReadResultV1 {
   trust: "untrusted_external_content";
 }
 
-export interface RunSubmitBodyV1<Payload = GstInvoiceInputV1 | WebReadInputV1> {
+export type AnyToolInputV1 =
+  | GstInvoiceInputV1
+  | WebReadInputV1
+  | IdentityValidateInputV1
+  | RegulatoryUpdatesInputV1
+  | ComplianceDeadlinesInputV1
+  | MarketsRatesInputV1
+  | AgriMandiPricesInputV1;
+
+export interface RunSubmitBodyV1<Payload = AnyToolInputV1> {
   version: 1;
   max_price_paise: number;
   payload: Payload;
@@ -37,6 +73,11 @@ export interface RunSubmitBodyV1<Payload = GstInvoiceInputV1 | WebReadInputV1> {
 export type SubmitCommandV1 = { idempotency_key: string } & (
   | ({ tool_id: typeof GST_INVOICE_TOOL_ID } & RunSubmitBodyV1<GstInvoiceInputV1>)
   | ({ tool_id: typeof WEB_READ_TOOL_ID } & RunSubmitBodyV1<WebReadInputV1>)
+  | ({ tool_id: typeof IDENTITY_VALIDATE_TOOL_ID } & RunSubmitBodyV1<IdentityValidateInputV1>)
+  | ({ tool_id: typeof REGULATORY_UPDATES_TOOL_ID } & RunSubmitBodyV1<RegulatoryUpdatesInputV1>)
+  | ({ tool_id: typeof COMPLIANCE_DEADLINES_TOOL_ID } & RunSubmitBodyV1<ComplianceDeadlinesInputV1>)
+  | ({ tool_id: typeof MARKETS_RATES_TOOL_ID } & RunSubmitBodyV1<MarketsRatesInputV1>)
+  | ({ tool_id: typeof AGRI_MANDI_PRICES_TOOL_ID } & RunSubmitBodyV1<AgriMandiPricesInputV1>)
 );
 
 interface ReceiptAmounts {
@@ -68,6 +109,11 @@ export type AcceptedReceiptV1 = ReceiptAmounts & {
 } & (
   | ({ tool_id: typeof GST_INVOICE_TOOL_ID } & ResultDelivery<GstInvoiceResultV1>)
   | ({ tool_id: typeof WEB_READ_TOOL_ID; billed_units: 1 } & ResultDelivery<WebReadResultV1>)
+  | ({ tool_id: typeof IDENTITY_VALIDATE_TOOL_ID; billed_units: 1 } & ResultDelivery<IdentityValidateResultV1>)
+  | ({ tool_id: typeof REGULATORY_UPDATES_TOOL_ID; billed_units: 1 } & ResultDelivery<RegulatoryUpdatesResultV1>)
+  | ({ tool_id: typeof COMPLIANCE_DEADLINES_TOOL_ID; billed_units: 1 } & ResultDelivery<ComplianceDeadlinesResultV1>)
+  | ({ tool_id: typeof MARKETS_RATES_TOOL_ID; billed_units: 1 } & ResultDelivery<MarketsRatesResultV1>)
+  | ({ tool_id: typeof AGRI_MANDI_PRICES_TOOL_ID; billed_units: 1 } & ResultDelivery<AgriMandiPricesResultV1>)
 );
 
 export const FAILURE_OUTCOMES = [
@@ -151,7 +197,7 @@ export interface RefundRequestV1 { net_paise: number; reason: string }
 export interface CaseReceiptV1 { case_id: string; status: (typeof REFUND_STATES)[number] }
 export interface ContentDeletionV1 { kind: "run" | "upload"; id: string }
 
-const toolId = { enum: [GST_INVOICE_TOOL_ID, WEB_READ_TOOL_ID] } as const;
+const toolId = { enum: ALL_TOOL_IDS_V1 } as const;
 const bytes = { type: "integer", minimum: 1, maximum: UPLOAD_MAX_BYTES } as const;
 const boolean = { type: "boolean" } as const;
 const orderPack = literal("usage_100_v1");
@@ -187,6 +233,12 @@ export const submitFieldsV1 = {
 
 const gstSubmit = closedObject({ ...submitFieldsV1, payload: invoiceInputShape });
 const webSubmit = closedObject({ ...submitFieldsV1, payload: webReadInputShape });
+const identityValidateSubmit = closedObject({ ...submitFieldsV1, payload: identityValidateInputShape });
+const regulatoryUpdatesSubmit = closedObject({ ...submitFieldsV1, payload: regulatoryUpdatesInputShape });
+const complianceDeadlinesSubmit = closedObject({ ...submitFieldsV1, payload: complianceDeadlinesInputShape });
+const marketsRatesSubmit = closedObject({ ...submitFieldsV1, payload: marketsRatesInputShape });
+const agriMandiPricesSubmit = closedObject({ ...submitFieldsV1, payload: agriMandiPricesInputShape });
+
 const receiptAmounts = {
   run_id: uuidSchema,
   tool_id: toolId,
@@ -200,6 +252,11 @@ const terminalAmounts = { ...receiptAmounts, reserved_paise: literal(0) };
 const accepted = { ...terminalAmounts, state: literal("succeeded"), outcome: literal("accepted"), charged_paise: positivePaiseSchema };
 const acceptedInvoice = { ...accepted, tool_id: literal(GST_INVOICE_TOOL_ID), billed_units: invoicePageSchema };
 const acceptedWebRead = { ...accepted, tool_id: literal(WEB_READ_TOOL_ID), billed_units: literal(1) };
+const acceptedIdentity = { ...accepted, tool_id: literal(IDENTITY_VALIDATE_TOOL_ID), billed_units: literal(1) };
+const acceptedRegulatory = { ...accepted, tool_id: literal(REGULATORY_UPDATES_TOOL_ID), billed_units: literal(1) };
+const acceptedDeadlines = { ...accepted, tool_id: literal(COMPLIANCE_DEADLINES_TOOL_ID), billed_units: literal(1) };
+const acceptedRates = { ...accepted, tool_id: literal(MARKETS_RATES_TOOL_ID), billed_units: literal(1) };
+const acceptedMandi = { ...accepted, tool_id: literal(AGRI_MANDI_PRICES_TOOL_ID), billed_units: literal(1) };
 const failed = {
   ...terminalAmounts,
   billed_units: literal(0),
@@ -231,6 +288,11 @@ export const runReceiptShapeV1 = {
     }),
     ...acceptedResultShapes(acceptedInvoice, invoiceResultShape),
     ...acceptedResultShapes(acceptedWebRead, webReadResultShape),
+    ...acceptedResultShapes(acceptedIdentity, identityValidateResultShape),
+    ...acceptedResultShapes(acceptedRegulatory, regulatoryUpdatesResultShape),
+    ...acceptedResultShapes(acceptedDeadlines, complianceDeadlinesResultShape),
+    ...acceptedResultShapes(acceptedRates, marketsRatesResultShape),
+    ...acceptedResultShapes(acceptedMandi, agriMandiPricesResultShape),
     closedObject({ ...failed, state: literal("failed"), outcome: { enum: FAILURE_OUTCOMES } }),
     closedObject({ ...failed, state: literal("expired"), outcome: literal("timed_out") }),
   ],
@@ -250,7 +312,7 @@ const catalogueEntry = closedObject({
   version: stockVersion,
   unit: boundedString(64),
   unit_price_paise: positivePaiseSchema,
-  max_units: invoicePageSchema,
+  max_units: { type: "integer", minimum: 1, maximum: 5 },
   billing_rule: boundedString(1024),
   input_schema: toolDocument,
   output_schema: toolDocument,
@@ -262,7 +324,7 @@ const catalogueEntry = closedObject({
     media_types: { type: "array", minItems: 1, maxItems: 3, uniqueItems: true, items: { enum: INVOICE_MEDIA_TYPES } },
   }, ["upload_required", "zero_charge_outcomes", "result_ttl_seconds"]),
 });
-export const catalogueShapeV1 = { type: "array", maxItems: 5, items: catalogueEntry } as const;
+export const catalogueShapeV1 = { type: "array", maxItems: 10, items: catalogueEntry } as const;
 const cursor = boundedString(2048);
 const accountSpendPolicy = closedObject({ daily_cap_paise: { ...paiseSchema, maximum: 10000 } });
 const keyFields = {
@@ -283,12 +345,26 @@ export const restSchemasV1 = {
   resourceId: versioned("rest-resource-id", uuidSchema),
   submitInvoice: versioned("rest-submit-invoice", gstSubmit),
   submitWebRead: versioned("rest-submit-web-read", webSubmit),
+  submitIdentityValidate: versioned("rest-submit-identity-validate", identityValidateSubmit),
+  submitRegulatoryUpdates: versioned("rest-submit-regulatory-updates", regulatoryUpdatesSubmit),
+  submitComplianceDeadlines: versioned("rest-submit-compliance-deadlines", complianceDeadlinesSubmit),
+  submitMarketsRates: versioned("rest-submit-markets-rates", marketsRatesSubmit),
+  submitAgriMandiPrices: versioned("rest-submit-agri-mandi-prices", agriMandiPricesSubmit),
   receipt: versioned("rest-run-receipt", runReceiptShapeV1),
   balance: versioned("rest-balance", balanceShapeV1),
   usageQuery: versioned("rest-usage-query",closedObject({ cursor,format:{ enum:["csv","json"] } },[])),
   usage: versioned("rest-usage", closedObject({
     receipts: { type: "array", maxItems: 50, items: {
-      oneOf: [...runReceiptShapeV1.oneOf, closedObject(acceptedInvoice), closedObject(acceptedWebRead)],
+      oneOf: [
+        ...runReceiptShapeV1.oneOf,
+        closedObject(acceptedInvoice),
+        closedObject(acceptedWebRead),
+        closedObject(acceptedIdentity),
+        closedObject(acceptedRegulatory),
+        closedObject(acceptedDeadlines),
+        closedObject(acceptedRates),
+        closedObject(acceptedMandi),
+      ],
     } },
     next_cursor: nullable(cursor),
   })),
@@ -326,4 +402,3 @@ export const restSchemasV1 = {
     request_id: boundedString(128),
   })),
 } as const;
-

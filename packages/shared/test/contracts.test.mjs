@@ -100,8 +100,8 @@ test("free MCP discovery and balance accept only declared arguments", () => {
   const search = ajv.compile(mcpToolsV1.search_tools.inputSchema);
   const balance = ajv.compile(mcpToolsV1.get_balance.inputSchema);
   assert.equal(search({}), true);
-  assert.equal(search({ query: "GST", limit: 5 }), true);
-  for (const limit of [0, 6, 1.5, "1"]) assert.equal(search({ limit }), false);
+  assert.equal(search({ query: "GST", limit: 10 }), true);
+  for (const limit of [0, 11, 1.5, "1"]) assert.equal(search({ limit }), false);
   assert.equal(search({ q: "GST" }), false);
   assert.equal(balance({}), true);
   assert.equal(balance({ account_id: runId }), false);

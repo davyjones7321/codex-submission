@@ -8,6 +8,7 @@ import { Coordinator } from "./coordinator.js";
 import type { DispatchInvoice, InvoiceInput } from "./coordinator.js";
 import { createInvoiceVerifier, createInvoiceWorkerDispatch, createKataInvoiceDispatch } from "./invoice-worker.js";
 import { MeteringService } from "./service.js";
+import { createDataWorkerDispatch } from "./data-worker-client.js";
 import { TransientUploads } from "./uploads.js";
 import { OidcOwner } from "./owner-auth.js";
 import { Payments } from "./payments.js";
@@ -69,7 +70,41 @@ const apiPool = new pg.Pool({ connectionString: apiUrl, connectionTimeoutMillis:
 const coordinatorPool = new pg.Pool({ connectionString: coordinatorUrl, connectionTimeoutMillis: 5000 });
 apiPool.on("error", () => console.error("API database connection failed"));
 coordinatorPool.on("error", () => console.error("Coordinator database connection failed"));
-const service = new MeteringService(apiPool, secrets, uploads, !!adapter);
+const DEFAULT_ENABLED_DATA_TOOLS = [
+  "in.identity.validate",
+  "in.regulatory.updates",
+  "in.compliance.deadlines",
+];
+const dataWorkerUrl = process.env.DATA_WORKER_URL;
+const dataWorkerSecret = process.env.DATA_WORKER_HMAC_SECRET;
+const dataDispatch = dataWorkerUrl && dataWorkerSecret
+  ? createDataWorkerDispatch({
+      baseUrl: dataWorkerUrl,
+      hmacSecret: dataWorkerSecret,
+      ...(process.env.DATA_WORKER_HMAC_KEY_ID && { keyId: process.env.DATA_WORKER_HMAC_KEY_ID }),
+      ...(process.env.DATA_WORKER_TIMEOUT_MS && { timeoutMs: Number(process.env.DATA_WORKER_TIMEOUT_MS) }),
+    })
+  : undefined;
+const enabledDataTools = dataDispatch
+  ? (process.env.DATA_TOOLS_ENABLED
+      ? process.env.DATA_TOOLS_ENABLED.split(",").map(s => s.trim()).filter(Boolean)
+      : DEFAULT_ENABLED_DATA_TOOLS)
+  : [];
+
+const coordinator: Coordinator = new Coordinator(coordinatorPool, encryption, uploads, adapter && (async (lease, result, signal) => {
+  const input = await coordinator.readInvoice(lease);
+  signal?.throwIfAborted();
+  return !!input && (await adapter.verify(input, result, signal)) === true;
+}));
+const service = new MeteringService(apiPool, secrets, uploads, {
+  invoiceAvailable: !!adapter,
+  enabledDataTools,
+  ...(dataDispatch && {
+    inlineSyncRunner: async (account_id: string, key_id: string, run_id: string) => {
+      await coordinator.executeSyncRun({ account_id, key_id, run_id }, dataDispatch, AbortSignal.timeout(8_000));
+    },
+  }),
+});
 const owner = process.env.OWNER_ORIGIN ? new OidcOwner({
   origin: required("OWNER_ORIGIN"),issuer: required("OIDC_ISSUER"),authorize: required("OIDC_AUTHORIZATION_URL"),
   token: required("OIDC_TOKEN_URL"),jwks: required("OIDC_JWKS_URL"),clientId: required("OIDC_CLIENT_ID"),
@@ -111,11 +146,6 @@ const app = createApp(service, {
   onError: requestId => console.error("API request failed", requestId),
   ...(owner && { owner }), ...(payments && { payments }),
 });
-const coordinator: Coordinator = new Coordinator(coordinatorPool, encryption, uploads, adapter && (async (lease, result, signal) => {
-  const input = await coordinator.readInvoice(lease);
-  signal?.throwIfAborted();
-  return !!input && (await adapter.verify(input, result, signal)) === true;
-}));
 const stopSweeper = coordinator.startSweeper(() => console.error("Hold sweep failed"));
 const stopExecutor = adapter && coordinator.startExecutor(adapter.dispatch, () => console.error("Invoice execution failed"));
 const hostname = process.env.HOST || "127.0.0.1";

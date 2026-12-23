@@ -83,7 +83,7 @@ async function json(request: Request): Promise<unknown> {
 
 const descriptions = {
   search_tools: "Search the enabled catalogue allowed by the issuing key.",
-  call_tool: "Submit an invoice run using the displayed per-page price, page limit and caller ceiling, or read a receipt by run ID.",
+  call_tool: "Submit an enabled tool run using the displayed unit price and caller ceiling, or read a receipt by run ID.",
   get_balance: "Read credit and remaining daily budgets for the issuing key.",
 };
 const tools: Tool[] = Object.values(mcpToolsV1).map(tool => ({

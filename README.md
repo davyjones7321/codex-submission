@@ -62,3 +62,57 @@ What each gate needs:
 - `workers/invoice` tests: Python 3.13 (`INVOICE_PYTHON` if `python3`/`python` is another version), pinned requirements from `workers/invoice/requirements.txt`, and `INVOICE_TESSDATA` pointing to pinned `eng.traineddata`. Missing prerequisites print a loud warning and skip cleanly.
 
 > **Production note:** Local Docker PostgreSQL (`docker-compose.yml`) is strictly for development and testing. In production, use a managed external PostgreSQL 17 instance with automated backups and point-in-time recovery (PITR), separate strong role passwords, and full PA/CA/counsel sign-off before enabling live Razorpay collection (`RAZORPAY_LIVE_APPROVED` remains `false`).
+
+## Data Worker tools & HMAC auth (Phase 2)
+
+Five versioned synchronous data tools are registered in `packages/shared/src/tools-v1.ts` and seeded by `db/migrations/011_data_tools_and_sync_payloads.sql`:
+
+| Tool ID | Price (paise) | Max units | Default status |
+| --- | --- | --- | --- |
+| `in.identity.validate` | 10 | 1 | Enabled (structural only; PAN has no documented public checksum) |
+| `in.regulatory.updates` | 50 | 1 | Enabled (`<= 9h` freshness; stale = ₹0) |
+| `in.compliance.deadlines` | 25 | 1 | Enabled |
+| `in.markets.rates` | 10 | 1 | **Disabled** (`admission_enabled=false`) |
+| `in.agri.mandi_prices` | 25 | 1 | **Disabled** (`admission_enabled=false`) |
+
+### Security warning — public free Worker access is a metering bypass
+> **Decision required (default: close paid endpoints):** If the upstream Cloudflare Worker exposes `/v1/validate/*`, `/v1/regulatory/*`, `/v1/calendar/*`, `/v1/rates/*`, or `/v1/mandi/*` publicly without authentication, callers can bypass Agent Store metering entirely. Close those paid endpoints on the Worker to signed gateway requests only (keep discovery docs such as `/health`, `/llms.txt`, and `/agent-card` public, or intentionally keep a strictly rate-limited free tier).
+
+### Gateway HMAC signing headers
+Every outbound call from `apps/api/src/data-worker-client.ts` includes:
+- `X-AGW-Key-Id` (default `gateway-v1`)
+- `X-AGW-Timestamp` (Unix seconds, ±300s skew window)
+- `X-AGW-Nonce` (UUIDv4, single-use)
+- `X-AGW-Signature` (lowercase hex `HMAC-SHA256(DATA_WORKER_HMAC_SECRET, method + "\n" + pathAndQuery + "\n" + sha256Hex(body) + "\n" + timestamp + "\n" + nonce + "\n" + keyId)`)
+
+### Worker-side verification snippet (Cloudflare Worker)
+Deploy this check in the Worker repo before paid endpoints (use a Durable Object or D1 atomic insert for `claimNonce`, not KV):
+
+```ts
+async function verifyGatewayHmac(req: Request, secret: string, claimNonce: (n: string) => Promise<boolean>) {
+  const keyId = req.headers.get("X-AGW-Key-Id");
+  const ts = req.headers.get("X-AGW-Timestamp");
+  const nonce = req.headers.get("X-AGW-Nonce");
+  const sig = req.headers.get("X-AGW-Signature");
+  if (!keyId || !ts || !nonce || !sig || !/^\d{10}$/.test(ts) || !/^[0-9a-f]{64}$/.test(sig)) {
+    return new Response("unauthorized", { status: 401 });
+  }
+  if (Math.abs(Math.floor(Date.now() / 1000) - Number(ts)) > 300) {
+    return new Response("timestamp_expired", { status: 401 });
+  }
+  const url = new URL(req.url);
+  const body = new Uint8Array(await req.clone().arrayBuffer());
+  const hashBuf = await crypto.subtle.digest("SHA-256", body);
+  const bodyHash = [...new Uint8Array(hashBuf)].map(b => b.toString(16).padStart(2, "0")).join("");
+  const msg = `${req.method.toUpperCase()}\n${url.pathname}${url.search}\n${bodyHash}\n${ts}\n${nonce}\n${keyId}`;
+  const key = await crypto.subtle.importKey(
+    "raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["verify"],
+  );
+  const sigBytes = new Uint8Array(sig.match(/.{2}/g)!.map(h => parseInt(h, 16)));
+  if (!(await crypto.subtle.verify("HMAC", key, sigBytes, new TextEncoder().encode(msg)))) {
+    return new Response("invalid_signature", { status: 401 });
+  }
+  if (!(await claimNonce(nonce))) return new Response("nonce_replayed", { status: 401 });
+  return null; // authorized
+}
+```

@@ -43,6 +43,12 @@ const require = createRequire(join(rootDir, "apps/api/package.json"));
 const pg = require("pg");
 const apiKeySecret = Buffer.from(apiKeyHex, "hex");
 const TOOL_ID = "in.gst_invoice.extract";
+const ENABLED_DATA_TOOLS = [
+  "in.identity.validate",
+  "in.regulatory.updates",
+  "in.compliance.deadlines",
+];
+const ALL_ALLOWED_TOOLS = [TOOL_ID, ...ENABLED_DATA_TOOLS];
 
 function keyDigest(token) {
   return createHmac("sha256", apiKeySecret).update("api-key:v1\0").update(token).digest();
@@ -52,7 +58,11 @@ const client = new pg.Client({ connectionString, connectionTimeoutMillis: 10_000
 await client.connect();
 
 try {
-  await client.query("UPDATE tool_versions SET admission_enabled = true WHERE tool_id = $1", [TOOL_ID]);
+  await client.query("UPDATE tool_versions SET admission_enabled = true WHERE tool_id = ANY($1::text[])", [ALL_ALLOWED_TOOLS]);
+  await client.query(
+    "UPDATE tool_versions SET admission_enabled = false WHERE tool_id = ANY($1::text[])",
+    [["in.markets.rates", "in.agri.mandi_prices"]],
+  );
 
   const accountId = randomUUID();
   const ownerSubject = "dev-owner";
@@ -88,7 +98,7 @@ try {
   await client.query(
     `INSERT INTO api_keys (account_id, public_prefix, secret_hmac, scopes, allowed_tool_ids, call_cap_paise, daily_cap_paise)
      VALUES ($1, $2, $3, $4, $5, 1250, 5000)`,
-    [accountId, prefix, digest, ["uploads:write", "tools:run", "runs:read", "balance:read", "usage:read"], [TOOL_ID]],
+    [accountId, prefix, digest, ["uploads:write", "tools:run", "runs:read", "balance:read", "usage:read"], ALL_ALLOWED_TOOLS],
   );
   await client.query("COMMIT");
 

@@ -1,8 +1,13 @@
-import { GST_INVOICE_TOOL_ID } from "./invoice-v1.js";
+import { GST_INVOICE_TOOL_ID, invoiceInputShape } from "./invoice-v1.js";
+import {
+  AGRI_MANDI_PRICES_TOOL_ID, COMPLIANCE_DEADLINES_TOOL_ID, IDENTITY_VALIDATE_TOOL_ID,
+  MARKETS_RATES_TOOL_ID, REGULATORY_UPDATES_TOOL_ID,
+  agriMandiPricesInputShape, complianceDeadlinesInputShape, identityValidateInputShape,
+  marketsRatesInputShape, regulatoryUpdatesInputShape,
+} from "./data-tools-v1.js";
 import {
   WEB_READ_TOOL_ID, balanceShapeV1, catalogueShapeV1, runReceiptShapeV1, submitFieldsV1, webReadInputShape,
 } from "./rest-v1.js";
-import { invoiceInputShape } from "./invoice-v1.js";
 import type { SubmitCommandV1 } from "./rest-v1.js";
 import { boundedString, closedObject, literal, uuidSchema, versioned } from "./schema.js";
 
@@ -20,12 +25,13 @@ const submission = {
 const callToolShape = {
   type: "object",
   oneOf: [
-    closedObject({
-      ...submission, tool_id: literal(GST_INVOICE_TOOL_ID), payload: invoiceInputShape,
-    }),
-    closedObject({
-      ...submission, tool_id: literal(WEB_READ_TOOL_ID), payload: webReadInputShape,
-    }),
+    closedObject({ ...submission, tool_id: literal(GST_INVOICE_TOOL_ID), payload: invoiceInputShape }),
+    closedObject({ ...submission, tool_id: literal(WEB_READ_TOOL_ID), payload: webReadInputShape }),
+    closedObject({ ...submission, tool_id: literal(IDENTITY_VALIDATE_TOOL_ID), payload: identityValidateInputShape }),
+    closedObject({ ...submission, tool_id: literal(REGULATORY_UPDATES_TOOL_ID), payload: regulatoryUpdatesInputShape }),
+    closedObject({ ...submission, tool_id: literal(COMPLIANCE_DEADLINES_TOOL_ID), payload: complianceDeadlinesInputShape }),
+    closedObject({ ...submission, tool_id: literal(MARKETS_RATES_TOOL_ID), payload: marketsRatesInputShape }),
+    closedObject({ ...submission, tool_id: literal(AGRI_MANDI_PRICES_TOOL_ID), payload: agriMandiPricesInputShape }),
     closedObject({ op: literal("status"), run_id: uuidSchema }),
   ],
 } as const;
@@ -34,7 +40,7 @@ export const mcpToolsV1 = {
   search_tools: {
     name: "search_tools",
     inputSchema: versioned("mcp-search-input", closedObject({
-      query: boundedString(256), limit: { type: "integer", minimum: 1, maximum: 5 },
+      query: boundedString(256), limit: { type: "integer", minimum: 1, maximum: 10 },
     }, [])),
     outputSchema: versioned("mcp-search-output", closedObject({ tools: catalogueShapeV1 })),
   },

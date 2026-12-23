@@ -1,9 +1,13 @@
 import type { Pool, PoolClient } from "pg";
-import { FAILURE_OUTCOMES, GST_INVOICE_TOOL_ID, INVOICE_RESULT_MAX_BYTES, validateGstInvoiceResultV1 } from "@agent-store/shared";
+import {
+  FAILURE_OUTCOMES, GST_INVOICE_TOOL_ID, INVOICE_RESULT_MAX_BYTES,
+  getToolSpec, validateGstInvoiceResultV1, validateToolResultV1,
+} from "@agent-store/shared";
 import type { GstInvoiceResultV1 } from "@agent-store/shared";
 import { lockPolicy, paise, seal, transaction, unseal } from "./db.js";
 import type { Identity } from "./db.js";
 import type { TransientUploads } from "./uploads.js";
+import type { DispatchSyncTool } from "./data-worker-client.js";
 
 interface RunIdentity extends Identity { run_id: string }
 export interface RunLease extends RunIdentity { epoch: string }
@@ -63,40 +67,48 @@ export class Coordinator {
     return now;
   }
 
+  private async claimOne(id: RunIdentity): Promise<RunLease | null> {
+    return transaction(this.pool, id.account_id, async db => {
+      const available = await db.query("SELECT 1 FROM accounts WHERE id = $1 FOR NO KEY UPDATE SKIP LOCKED", [id.account_id]);
+      if (!available.rowCount) return null;
+      const { account, key } = await lockPolicy(db, id);
+      if (account.status !== "active" || key.revoked_at) return null;
+      const run = await this.run(db, id);
+      if (!run || run.settled_at) return null;
+      const job = await this.job(db, id);
+      if (!job || job.done_at || job.attempt_count >= 2) return null;
+      const now = await this.clock(db, id, job);
+      if (now.overdue || now.live) return null;
+      // An earlier external dispatch may have executed. Only an attempt
+      // with no dispatch intent is automatically eligible for another lease.
+      const previous = await db.query(`
+        SELECT 1 FROM run_attempts WHERE run_id = $1 AND epoch = $2 AND dispatch_intent_at IS NOT NULL`,
+        [id.run_id, job.epoch]);
+      if (previous.rowCount) return null;
+      await db.query(`
+        UPDATE run_attempts SET ended_at = $3,stage = 'lease_lost'
+        WHERE run_id = $1 AND epoch = $2 AND ended_at IS NULL`, [id.run_id, job.epoch, now.timestamp]);
+      const { rows: [next] } = await db.query<{ epoch: string; attempt_count: number }>(`
+        UPDATE jobs SET epoch = epoch + 1, attempt_count = attempt_count + 1,
+          lease_until = least((SELECT deadline_at FROM runs WHERE id = $2),$3::timestamptz + interval '15 seconds')
+        WHERE id = $1 RETURNING epoch,attempt_count`, [job.id, id.run_id, now.timestamp]);
+      if (!next) throw new Error("Job claim failed under lock");
+      await db.query(`
+        INSERT INTO run_attempts (account_id,run_id,job_id,epoch,attempt_number,started_at,stage)
+        VALUES ($1,$2,$3,$4,$5,$6,'claimed')`, [id.account_id, id.run_id, job.id, next.epoch, next.attempt_count, now.timestamp]);
+      if (job.attempt_count === 0) await db.query("UPDATE runs SET state = 'running' WHERE id = $1", [id.run_id]);
+      return { ...id, epoch: next.epoch };
+    });
+  }
+
+  async claimRun(id: RunIdentity): Promise<RunLease | null> {
+    return this.claimOne(id);
+  }
+
   async claim(): Promise<RunLease | null> {
     const { rows } = await this.pool.query<RunIdentity>("SELECT * FROM coordinator_candidates('claim')");
     for (const id of rows) {
-      const claimed = await transaction(this.pool, id.account_id, async db => {
-        const available = await db.query("SELECT 1 FROM accounts WHERE id = $1 FOR NO KEY UPDATE SKIP LOCKED", [id.account_id]);
-        if (!available.rowCount) return null;
-        const { account, key } = await lockPolicy(db, id);
-        if (account.status !== "active" || key.revoked_at) return null;
-        const run = await this.run(db, id);
-        if (!run || run.settled_at) return null;
-        const job = await this.job(db, id);
-        if (!job || job.done_at || job.attempt_count >= 2) return null;
-        const now = await this.clock(db, id, job);
-        if (now.overdue || now.live) return null;
-        // An earlier external dispatch may have executed. Only an attempt
-        // with no dispatch intent is automatically eligible for another lease.
-        const previous = await db.query(`
-          SELECT 1 FROM run_attempts WHERE run_id = $1 AND epoch = $2 AND dispatch_intent_at IS NOT NULL`,
-          [id.run_id, job.epoch]);
-        if (previous.rowCount) return null;
-        await db.query(`
-          UPDATE run_attempts SET ended_at = $3,stage = 'lease_lost'
-          WHERE run_id = $1 AND epoch = $2 AND ended_at IS NULL`, [id.run_id, job.epoch, now.timestamp]);
-        const { rows: [next] } = await db.query<{ epoch: string; attempt_count: number }>(`
-          UPDATE jobs SET epoch = epoch + 1, attempt_count = attempt_count + 1,
-            lease_until = least((SELECT deadline_at FROM runs WHERE id = $2),$3::timestamptz + interval '15 seconds')
-          WHERE id = $1 RETURNING epoch,attempt_count`, [job.id, id.run_id, now.timestamp]);
-        if (!next) throw new Error("Job claim failed under lock");
-        await db.query(`
-          INSERT INTO run_attempts (account_id,run_id,job_id,epoch,attempt_number,started_at,stage)
-          VALUES ($1,$2,$3,$4,$5,$6,'claimed')`, [id.account_id, id.run_id, job.id, next.epoch, next.attempt_count, now.timestamp]);
-        if (job.attempt_count === 0) await db.query("UPDATE runs SET state = 'running' WHERE id = $1", [id.run_id]);
-        return { ...id, epoch: next.epoch };
-      });
+      const claimed = await this.claimOne(id);
       if (claimed) return claimed;
     }
     return null;
@@ -154,21 +166,87 @@ export class Coordinator {
     };
   }
 
+  async readPayload(lease: RunLease): Promise<{ tool_id: string; payload: unknown; pipeline_version: string } | null> {
+    const row = await this.withLease(lease, async db => {
+      const { rows: [found] } = await db.query<{ tool_id: string; ciphertext: Buffer; pipeline_version: string }>(`
+        SELECT r.tool_id, p.ciphertext, t.pipeline_version
+        FROM run_payloads p
+        JOIN runs r ON (r.account_id, r.id) = (p.account_id, p.run_id)
+        JOIN tool_versions t USING (tool_id, version)
+        WHERE (p.account_id, p.run_id) = ($1, $2)`, [lease.account_id, lease.run_id]);
+      return found;
+    });
+    if (!row) return null;
+    try {
+      const plain = unseal(this.encryption, `payload:${lease.account_id}:${lease.run_id}`, row.ciphertext);
+      return { tool_id: row.tool_id, payload: JSON.parse(plain.toString("utf8")) as unknown, pipeline_version: row.pipeline_version };
+    } catch {
+      return null;
+    }
+  }
+
+  async executeSyncRun(id: RunIdentity, dispatchSync: DispatchSyncTool, signal?: AbortSignal): Promise<Settlement | "unclaimed"> {
+    const lease = await this.claimOne(id);
+    if (!lease) return "unclaimed";
+    const runSignal = signal ? AbortSignal.any([signal, AbortSignal.timeout(10_000)]) : AbortSignal.timeout(10_000);
+    try {
+      const input = await this.readPayload(lease);
+      runSignal.throwIfAborted();
+      if (!input) {
+        return this.complete(lease, { outcome: "failed", reason_codes: ["input_unavailable"] }, runSignal);
+      }
+      if (!(await this.markDispatchIntent(lease, lease.run_id))) return "stale";
+      runSignal.throwIfAborted();
+      const completion = await dispatchSync(input.tool_id, input.payload, runSignal);
+      return this.complete(lease, completion, runSignal);
+    } catch (error) {
+      if ((error as { name?: string })?.name === "TimeoutError" || (error as { name?: string })?.name === "AbortError") {
+        return this.complete(lease, { outcome: "timed_out", reason_codes: ["upstream_timeout"] });
+      }
+      return this.complete(lease, { outcome: "failed", reason_codes: ["upstream_unavailable"] });
+    }
+  }
+
+  private async runToolInfo(lease: RunLease): Promise<{ tool_id: string; version: number; pipeline_version: string } | undefined> {
+    const { rows: [row] } = await transaction(this.pool, lease.account_id, db => db.query<{
+      tool_id: string; version: number; pipeline_version: string;
+    }>(`SELECT r.tool_id, r.version, t.pipeline_version FROM runs r JOIN tool_versions t USING (tool_id, version)
+        WHERE (r.account_id, r.key_id, r.id) = ($1, $2, $3)`, [lease.account_id, lease.key_id, lease.run_id]));
+    return row;
+  }
+
   async complete(lease: RunLease, completion: Completion, signal?: AbortSignal): Promise<Settlement> {
     let outcome: Failure | "accepted" = completion.outcome;
     let codes: string[] = [];
     let accepted: { units: number; version: number; pipeline: string; ciphertext: Buffer } | undefined;
     if (completion.outcome === "accepted") {
-      const snapshot = snapshotResult(completion.result);
-      if (snapshot && this.verifyInvoice) {
-        const { bytes, invoice } = snapshot;
-        // Give the verifier its own copy. Only the exact snapshot it approved
-        // can be encrypted and persisted by the settlement transaction.
-        if (await this.verifyInvoice({ ...lease }, structuredClone(invoice), signal)) {
-          accepted = {
-            units: invoice.pages, version: invoice.schema_version, pipeline: invoice.pipeline_version,
-            ciphertext: seal(this.encryption, `result:${lease.account_id}:${lease.run_id}`, bytes),
-          };
+      const info = await this.runToolInfo(lease);
+      const spec = info ? getToolSpec(info.tool_id) : undefined;
+      if (info && spec?.execution === "async_upload" && info.tool_id === GST_INVOICE_TOOL_ID) {
+        const snapshot = snapshotResult(completion.result);
+        if (snapshot && this.verifyInvoice) {
+          const { bytes, invoice } = snapshot;
+          if (await this.verifyInvoice({ ...lease }, structuredClone(invoice), signal)) {
+            accepted = {
+              units: invoice.pages, version: invoice.schema_version, pipeline: invoice.pipeline_version,
+              ciphertext: seal(this.encryption, `result:${lease.account_id}:${lease.run_id}`, bytes),
+            };
+          }
+        }
+      } else if (info && spec?.execution === "sync_http") {
+        try {
+          const bytes = Buffer.from(JSON.stringify(completion.result));
+          if (bytes.length <= spec.result_max_bytes) {
+            const parsed: unknown = JSON.parse(bytes.toString("utf8"));
+            if (validateToolResultV1(info.tool_id, parsed)) {
+              accepted = {
+                units: 1, version: info.version, pipeline: info.pipeline_version,
+                ciphertext: seal(this.encryption, `result:${lease.account_id}:${lease.run_id}`, bytes),
+              };
+            }
+          }
+        } catch {
+          // Malformed result -> zero charge.
         }
       }
       if (!accepted) {
@@ -221,7 +299,7 @@ export class Coordinator {
       let outcome = completion?.outcome ?? (blocked ? "cancelled" : "timed_out");
       let codes = completion?.codes ?? [blocked ? "spend_blocked" : "deadline_exceeded"];
       let accepted = completion?.accepted;
-      if (accepted && (run.tool_id !== GST_INVOICE_TOOL_ID || accepted.units > run.authorised_units ||
+      if (accepted && (!getToolSpec(run.tool_id) || accepted.units > run.authorised_units ||
           accepted.version !== run.version || accepted.pipeline !== run.pipeline_version)) {
         accepted = undefined;
         outcome = "needs_review";
