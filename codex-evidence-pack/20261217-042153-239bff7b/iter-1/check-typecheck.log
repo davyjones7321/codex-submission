@@ -1,0 +1,13 @@
+
+> agent-store-india@0.0.0 typecheck C:\Users\DavyJ\Desktop\agent-store
+> pnpm -r --if-present run typecheck
+
+Scope: 4 of 5 workspace projects
+apps/web typecheck$ tsc --noEmit
+workers/invoice typecheck$ node python.mjs --check
+packages/shared typecheck$ tsc -p tsconfig.json --noEmit
+workers/invoice typecheck: Done
+apps/web typecheck: Done
+packages/shared typecheck: Done
+apps/api typecheck$ tsc -p tsconfig.json --noEmit
+apps/api typecheck: Done

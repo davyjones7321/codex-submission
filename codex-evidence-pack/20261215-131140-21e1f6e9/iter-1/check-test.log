@@ -1,0 +1,340 @@
+
+> agent-store-india@0.0.0 test C:\Users\DavyJ\Desktop\agent-store
+> node --test tests/run-cycle.test.mjs && pnpm -r --if-present run test && node db/tests/run-postgres.mjs
+
+✔ revision reaches the next Coder, then a verified pass ends the loop (3307.2124ms)
+✔ three unsuccessful iterations stop with a nonzero exit (3690.1386ms)
+✔ red test evidence overrides a model pass (1969.4772ms)
+✔ post-red test evidence overrides a model pass (2387.2351ms)
+✔ malformed stops before Optimizer and cannot reuse an old review (1756.3039ms)
+✔ no-report stops before Optimizer and cannot reuse an old review (1819.9795ms)
+✔ cli-error stops before Optimizer and cannot reuse an old review (1753.1177ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 16856.4148
+Scope: 3 of 4 workspace projects
+workers/invoice test$ node python.mjs -m unittest discover -s tests -v
+packages/shared test$ tsc -p tsconfig.json && node --test test/*.test.mjs
+workers/invoice test: test_cited_legal_name_must_match_the_source_line (test_invoice.InvoiceTest.test_cited_legal_name_must_match_the_source_line) ... ok
+workers/invoice test: test_exact_decimal_rates_and_signed_adjustments (test_invoice.InvoiceTest.test_exact_decimal_rates_and_signed_adjustments) ... ok
+workers/invoice test: test_gstin_and_state (test_invoice.InvoiceTest.test_gstin_and_state) ... ok
+workers/invoice test: test_hidden_amount_cannot_disagree_with_visible_amount (test_invoice.InvoiceTest.test_hidden_amount_cannot_disagree_with_visible_amount) ... ok
+workers/invoice test: test_math_tolerance_and_source_evidence (test_invoice.InvoiceTest.test_math_tolerance_and_source_evidence) ... ok
+workers/invoice test: test_one_page_with_inert_instruction (test_invoice.InvoiceTest.test_one_page_with_inert_instruction) ... ok
+workers/invoice test: test_png_and_jpeg_ocr (test_invoice.InvoiceTest.test_png_and_jpeg_ocr) ... ok
+workers/invoice test: test_png_must_end_at_its_first_parsed_iend (test_invoice.InvoiceTest.test_png_must_end_at_its_first_parsed_iend) ... ok
+workers/invoice test: test_rejected_inputs (test_invoice.InvoiceTest.test_rejected_inputs) ... ok
+workers/invoice test: test_reverse_charge_note_overrides_a_negative_flag (test_invoice.InvoiceTest.test_reverse_charge_note_overrides_a_negative_flag) ... ok
+workers/invoice test: test_reverse_charge_parses_the_trimmed_value (test_invoice.InvoiceTest.test_reverse_charge_parses_the_trimmed_value) ... ok
+packages/shared test: ✔ compiles every published REST, tool and MCP schema with strict Ajv (134.4779ms)
+packages/shared test: ✔ REST and MCP enforce the same invoice submission boundaries (11.6585ms)
+packages/shared test: ✔ free MCP discovery and balance accept only declared arguments (1.1668ms)
+packages/shared test: ✔ REST and MCP require bare hyphenated UUIDs for submit and status (1.2745ms)
+packages/shared test: ✔ REST and MCP accept the same HTTPS DNS host and port syntax (3.6742ms)
+packages/shared test: ✔ receipt union preserves held amounts through success, expiry and redaction (99.1721ms)
+packages/shared test: ✔ invoice requires nested source fields and preserves signed money and decimal strings (9.3956ms)
+packages/shared test: ✔ REST support contracts enforce money, upload, pack, cursor and key shapes (5.186ms)
+packages/shared test: ✔ REST owner refund and spend policy contracts enforce the pilot limits (4.2871ms)
+packages/shared test: ✔ canonical request digest is keyed, recursive and independent of transport or property order (46.4517ms)
+packages/shared test: ✔ canonicalisation rejects values outside the validated JSON representation (27.1463ms)
+packages/shared test: ✔ IST budget date rolls at 18:30 UTC through month, leap-day and year boundaries (9.8532ms)
+packages/shared test: ℹ tests 12
+packages/shared test: ℹ suites 0
+packages/shared test: ℹ pass 12
+packages/shared test: ℹ fail 0
+packages/shared test: ℹ cancelled 0
+packages/shared test: ℹ skipped 0
+packages/shared test: ℹ todo 0
+packages/shared test: ℹ duration_ms 1912.8335
+packages/shared test: Done
+workers/invoice test: test_rotated_raster_evidence_uses_display_coordinates (test_invoice.InvoiceTest.test_rotated_raster_evidence_uses_display_coordinates) ... ok
+workers/invoice test: test_three_physical_pages_include_blank (test_invoice.InvoiceTest.test_three_physical_pages_include_blank) ... ok
+workers/invoice test: test_unaccounted_visible_lines_fail (test_invoice.InvoiceTest.test_unaccounted_visible_lines_fail) ... ok
+workers/invoice test: test_unrelated_notes_page (test_invoice.InvoiceTest.test_unrelated_notes_page) ... ok
+workers/invoice test: ----------------------------------------------------------------------
+workers/invoice test: Ran 15 tests in 5.524s
+workers/invoice test: OK
+workers/invoice test: Done
+apps/api test$ tsc -p tsconfig.json && node --test test/invoice-worker.test.mjs && node ../../db/tests/run-postgres.mjs --api
+apps/api test: ✔ worker child invocation bounds execution time, output and inherited environment (386.1999ms)
+apps/api test: ✔ parent cancellation aborts the child and a later call gets a fresh process (182.4293ms)
+apps/api test: ✔ verification rejects changed source values and missing critical locations (7.4824ms)
+apps/api test: ✔ verification rejects invalid GSTINs and state mismatches even when replay agrees (0.7773ms)
+apps/api test: ✔ verification recomputes fractional-paisa tax and requires passing checks (2.2752ms)
+apps/api test: ✔ Kata launcher waits for forced guest removal before the next tenant runs (2337.4526ms)
+apps/api test: ✔ Kata launcher quarantines capacity when guest removal fails (345.6836ms)
+apps/api test: ﹣ live Kata timeout destroys a running probe guest and its scratch (0.2883ms) # INVOICE_KATA_PROBE_IMAGE is unset
+apps/api test: ℹ tests 8
+apps/api test: ℹ suites 0
+apps/api test: ℹ pass 7
+apps/api test: ℹ fail 0
+apps/api test: ℹ cancelled 0
+apps/api test: ℹ skipped 1
+apps/api test: ℹ todo 0
+apps/api test: ℹ duration_ms 3848.9195
+apps/api test: The files belonging to this database system will be owned by user "DavyJ".
+apps/api test: This user must also own the server process.
+apps/api test: The database cluster will be initialized with locale "C".
+apps/api test: The default text search configuration will be set to "english".
+apps/api test: Data page checksums are disabled.
+apps/api test: creating directory C:/Users/DavyJ/AppData/Local/Temp/agent-store-postgres-MrfJkx/data ... ok
+apps/api test: creating subdirectories ... ok
+apps/api test: selecting dynamic shared memory implementation ... windows
+apps/api test: selecting default "max_connections" ... 100
+apps/api test: selecting default "shared_buffers" ... 128MB
+apps/api test: selecting default time zone ... Asia/Calcutta
+apps/api test: creating configuration files ... ok
+apps/api test: running bootstrap script ... ok
+apps/api test: performing post-bootstrap initialization ... ok
+apps/api test: syncing data to disk ... ok
+apps/api test: Success. You can now start the database server using:
+apps/api test:     ^"C^:^\Program^ Files^\PostgreSQL^\17^\bin^\pg^_ctl^" -D ^"C^:^\Users^\DavyJ^\AppData^\Local^\Temp^\agent^-store^-postgres^-MrfJkx^\data^" -l logfile start
+apps/api test: waiting for server to start.... done
+apps/api test: server started
+apps/api test: CREATE DATABASE
+apps/api test: PostgreSQL migrations/001_initial.sql
+apps/api test: BEGIN
+apps/api test: CREATE DOMAIN
+apps/api test: CREATE DOMAIN
+apps/api test: CREATE DOMAIN
+apps/api test: CREATE FUNCTION
+apps/api test: CREATE TABLE
+apps/api test: CREATE TABLE
+apps/api test: CREATE TABLE
+apps/api test: CREATE TABLE
+apps/api test: CREATE FUNCTION
+apps/api test: CREATE TRIGGER
+apps/api test: CREATE TABLE
+apps/api test: CREATE TABLE
+apps/api test: CREATE TABLE
+apps/api test: CREATE INDEX
+apps/api test: CREATE INDEX
+apps/api test: CREATE TYPE
+apps/api test: CREATE TABLE
+apps/api test: CREATE INDEX
+apps/api test: CREATE INDEX
+apps/api test: CREATE INDEX
+apps/api test: CREATE TABLE
+apps/api test: CREATE INDEX
+apps/api test: CREATE FUNCTION
+apps/api test: CREATE TRIGGER
+apps/api test: CREATE TABLE
+apps/api test: CREATE INDEX
+apps/api test: CREATE FUNCTION
+apps/api test: CREATE TRIGGER
+apps/api test: CREATE TABLE
+apps/api test: CREATE INDEX
+apps/api test: CREATE TABLE
+apps/api test: CREATE TABLE
+apps/api test: CREATE INDEX
+apps/api test: CREATE TABLE
+apps/api test: CREATE INDEX
+apps/api test: CREATE TABLE
+apps/api test: CREATE TABLE
+apps/api test: CREATE INDEX
+apps/api test: CREATE TABLE
+apps/api test: CREATE INDEX
+apps/api test: CREATE FUNCTION
+apps/api test: CREATE TRIGGER
+apps/api test: CREATE TABLE
+apps/api test: CREATE TABLE
+apps/api test: CREATE INDEX
+apps/api test: CREATE TABLE
+apps/api test: CREATE TYPE
+apps/api test: CREATE TABLE
+apps/api test: CREATE INDEX
+apps/api test: CREATE TABLE
+apps/api test: CREATE INDEX
+apps/api test: CREATE TABLE
+apps/api test: CREATE INDEX
+apps/api test: CREATE INDEX
+apps/api test: CREATE INDEX
+apps/api test: CREATE FUNCTION
+apps/api test: CREATE TRIGGER
+apps/api test: CREATE FUNCTION
+apps/api test: CREATE TRIGGER
+apps/api test: CREATE FUNCTION
+apps/api test: CREATE TRIGGER
+apps/api test: CREATE TABLE
+apps/api test: CREATE TABLE
+apps/api test: CREATE TABLE
+apps/api test: CREATE FUNCTION
+apps/api test: CREATE TRIGGER
+apps/api test: CREATE TRIGGER
+apps/api test: CREATE FUNCTION
+apps/api test: CREATE TRIGGER
+apps/api test: CREATE TRIGGER
+apps/api test: CREATE FUNCTION
+apps/api test: CREATE TRIGGER
+apps/api test: CREATE FUNCTION
+apps/api test: CREATE TRIGGER
+apps/api test: CREATE FUNCTION
+apps/api test: CREATE TRIGGER
+apps/api test: CREATE TRIGGER
+apps/api test: CREATE TRIGGER
+apps/api test: CREATE FUNCTION
+apps/api test: CREATE TRIGGER
+apps/api test: CREATE TRIGGER
+apps/api test: CREATE TRIGGER
+apps/api test: CREATE TRIGGER
+apps/api test: CREATE FUNCTION
+apps/api test: CREATE TRIGGER
+apps/api test: CREATE FUNCTION
+apps/api test: CREATE TRIGGER
+apps/api test: CREATE TRIGGER
+apps/api test: CREATE FUNCTION
+apps/api test: CREATE TRIGGER
+apps/api test: CREATE FUNCTION
+apps/api test: CREATE FUNCTION
+apps/api test: REVOKE
+apps/api test: REVOKE
+apps/api test: REVOKE
+apps/api test: REVOKE
+apps/api test: REVOKE
+apps/api test: REVOKE
+apps/api test: REVOKE
+apps/api test: REVOKE
+apps/api test: REVOKE
+apps/api test: DO
+apps/api test: ALTER TABLE
+apps/api test: CREATE POLICY
+apps/api test: COMMIT
+apps/api test: PostgreSQL migrations/002_api_runtime.sql
+apps/api test: BEGIN
+apps/api test: ALTER TABLE
+apps/api test: ALTER TABLE
+apps/api test: CREATE INDEX
+apps/api test: ALTER TABLE
+apps/api test: CREATE FUNCTION
+apps/api test: CREATE FUNCTION
+apps/api test: CREATE FUNCTION
+apps/api test: CREATE FUNCTION
+apps/api test: CREATE FUNCTION
+apps/api test: CREATE FUNCTION
+apps/api test: CREATE FUNCTION
+apps/api test: CREATE FUNCTION
+apps/api test: CREATE FUNCTION
+apps/api test: CREATE FUNCTION
+apps/api test: REVOKE
+apps/api test: DO
+apps/api test: GRANT
+apps/api test: GRANT
+apps/api test: GRANT
+apps/api test: GRANT
+apps/api test: GRANT
+apps/api test: GRANT
+apps/api test: GRANT
+apps/api test: GRANT
+apps/api test: GRANT
+apps/api test: GRANT
+apps/api test: GRANT
+apps/api test: GRANT
+apps/api test: GRANT
+apps/api test: GRANT
+apps/api test: GRANT
+apps/api test: COMMIT
+apps/api test: PostgreSQL migrations/003_invoice_catalogue.sql
+apps/api test: BEGIN
+apps/api test: INSERT 0 1
+apps/api test: COMMIT
+apps/api test: ✔ 100 concurrent distinct admissions against 1,000 paise yield four captures and 96 insufficient-credit declines (4012.5588ms)
+apps/api test: ✔ lost REST response and 100 cross-transport retries preserve the single run and capture (1173.4062ms)
+apps/api test: ✔ issuing key, UUID, scope, allowlist, cap and payload boundaries apply on both transports (250.3379ms)
+apps/api test: ✔ usage-only keys can read their own receipt metadata and cannot read results or foreign cursors (1028.5693ms)
+apps/api test: ✔ midnight rollover converts the original day without consuming today's budget (169.6869ms)
+apps/api test: ✖ expired leases, uncertain dispatch, freeze and the five-second deadline sweep fence stale work (9738.7999ms)
+apps/api test: ✔ a source refund racing admission can reserve the same credit only once (67.0675ms)
+apps/api test: ✔ the trusted gate and authorised page ceiling both fail closed (293.5169ms)
+apps/api test: ✔ default throttles count rejected admissions and enforce open-run caps (383.014ms)
+apps/api test: ✔ the shipped server gates admission and dispatches, independently verifies and settles a fabricated PDF (7790.1801ms)
+apps/api test: ✔ the shipped adapter processes Python fixtures through the hosted invoice route (23546.0632ms)
+apps/api test: ℹ one: accepted, 250 paise captured, 1000 paise released
+apps/api test: ℹ three: accepted, 750 paise captured, 500 paise released
+apps/api test: ℹ rotated: accepted, 250 paise captured, 1000 paise released
+apps/api test: ℹ notes: unsupported, 0 paise captured, 1250 paise released
+apps/api test: ℹ concatenated-png: unsupported, 0 paise captured, 1250 paise released
+apps/api test: ℹ math: needs_review, 0 paise captured, 1250 paise released
+apps/api test: ℹ discrepant: needs_review, 0 paise captured, 1250 paise released
+apps/api test: ℹ six: unsupported, 0 paise captured, 1250 paise released
+apps/api test: ✔ the hosted invoice route releases the full hold for explicit reverse-charge declarations (15958.7593ms)
+apps/api test: ℹ reverse-charge: unsupported, 0 paise captured, 1250 paise released
+apps/api test: ℹ reverse-charge-flag: unsupported, 0 paise captured, 1250 paise released
+apps/api test: ℹ reverse-charge-applicable: unsupported, 0 paise captured, 1250 paise released
+apps/api test: ℹ reverse-charge-subject: unsupported, 0 paise captured, 1250 paise released
+apps/api test: ℹ reverse-charge-subject-short: unsupported, 0 paise captured, 1250 paise released
+apps/api test: ℹ reverse-charge-equals: unsupported, 0 paise captured, 1250 paise released
+apps/api test: ✔ trusted finalisation releases the entire hold when worker evidence or a legal name is altered (2702.8159ms)
+apps/api test: ✔ trusted finalisation rejects repeatable accounting and GSTIN errors and failed critical checks (1582.775ms)
+apps/api test: ✔ the coordinator purges due bound uploads and records deletion for two tenants (231.4972ms)
+apps/api test: ✔ the next five-second tick releases another tenant's overdue hold while deletion is pending (439.5082ms)
+apps/api test: ✔ a new storage generation leaves deletion pending until the owning store sweeps (101.1609ms)
+apps/api test: ✔ database backup and restore retain opaque bindings without recovering purged upload bytes (2783.6043ms)
+apps/api test: ℹ tests 18
+apps/api test: ℹ suites 0
+apps/api test: ℹ pass 17
+apps/api test: ℹ fail 1
+apps/api test: ℹ cancelled 0
+apps/api test: ℹ skipped 0
+apps/api test: ℹ todo 0
+apps/api test: ℹ duration_ms 73472.6844
+apps/api test: ✖ failing tests:
+apps/api test: test at test\integration.test.mjs:413:1
+apps/api test: ✖ expired leases, uncertain dispatch, freeze and the five-second deadline sweep fence stale work (9738.7999ms)
+apps/api test:   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+apps/api test:   + actual - expected
+apps/api test:   
+apps/api test:   + 'queued'
+apps/api test:   - 'expired'
+apps/api test:   
+apps/api test:       at TestContext.<anonymous> (file:///C:/Users/DavyJ/Desktop/agent-store/apps/api/test/integration.test.mjs:443:12)
+apps/api test:       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+apps/api test:       at async Test.run (node:internal/test_runner/test:1208:7)
+apps/api test:       at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+apps/api test:     generatedMessage: true,
+apps/api test:     code: 'ERR_ASSERTION',
+apps/api test:     actual: 'queued',
+apps/api test:     expected: 'expired',
+apps/api test:     operator: 'strictEqual',
+apps/api test:     diff: 'simple'
+apps/api test:   }
+apps/api test: API integration tests failed
+apps/api test: 1 !== 0
+apps/api test: 2026-12-15 18:49:08.887 IST [9716] LOG:  starting PostgreSQL 17.12 on x86_64-windows, compiled by msvc-19.44.35230, 64-bit
+apps/api test: 2026-12-15 18:49:08.889 IST [9716] LOG:  listening on IPv4 address "127.0.0.1", port 54342
+apps/api test: 2026-12-15 18:49:08.965 IST [9556] LOG:  database system was shut down at 2026-12-15 18:49:04 IST
+apps/api test: 2026-12-15 18:49:09.009 IST [9716] LOG:  database system is ready to accept connections
+apps/api test: 2026-12-15 18:49:16.872 IST [18320] WARNING:  there is no transaction in progress
+apps/api test: 2026-12-15 18:49:36.616 IST [19860] LOG:  could not receive data from client: An existing connection was forcibly closed by the remote host.
+apps/api test: 	
+apps/api test: 2026-12-15 18:49:36.616 IST [16236] LOG:  could not receive data from client: An existing connection was forcibly closed by the remote host.
+apps/api test: 	
+apps/api test: 2026-12-15 18:49:36.616 IST [19972] LOG:  could not receive data from client: An existing connection was forcibly closed by the remote host.
+apps/api test: 	
+apps/api test: 2026-12-15 18:49:36.637 IST [18428] LOG:  could not receive data from client: An existing connection was forcibly closed by the remote host.
+apps/api test: 	
+apps/api test: 2026-12-15 18:49:36.637 IST [7000] LOG:  could not receive data from client: An existing connection was forcibly closed by the remote host.
+apps/api test: 	
+apps/api test: 2026-12-15 18:50:00.184 IST [7420] LOG:  could not receive data from client: An existing connection was forcibly closed by the remote host.
+apps/api test: 	
+apps/api test: 2026-12-15 18:50:00.185 IST [19824] LOG:  could not receive data from client: An existing connection was forcibly closed by the remote host.
+apps/api test: 	
+apps/api test: 2026-12-15 18:50:00.185 IST [18184] LOG:  could not receive data from client: An existing connection was forcibly closed by the remote host.
+apps/api test: 	
+apps/api test: 2026-12-15 18:50:16.144 IST [15080] LOG:  could not receive data from client: An existing connection was forcibly closed by the remote host.
+apps/api test: 	
+apps/api test: 2026-12-15 18:50:16.144 IST [4380] LOG:  could not receive data from client: An existing connection was forcibly closed by the remote host.
+apps/api test: 	
+apps/api test: 2026-12-15 18:50:16.144 IST [18500] LOG:  could not receive data from client: An existing connection was forcibly closed by the remote host.
+apps/api test: 	
+apps/api test: waiting for server to shut down....... done
+apps/api test: server stopped
+apps/api test: Failed
+C:\Users\DavyJ\Desktop\agent-store\apps\api:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @agent-store/api@0.0.0 test: `tsc -p tsconfig.json && node --test test/invoice-worker.test.mjs && node ../../db/tests/run-postgres.mjs --api`
+Exit status 1
+ ELIFECYCLE  Test failed. See above for more details.

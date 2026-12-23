@@ -1,0 +1,34 @@
+
+> agent-store-india@0.0.0 build C:\Users\DavyJ\Desktop\agent-store
+> pnpm -r --if-present run build
+
+Scope: 4 of 5 workspace projects
+workers/invoice build$ node python.mjs --check
+apps/web build$ next build --webpack
+packages/shared build$ tsc -p tsconfig.json
+apps/web build: ▲ Next.js 16.2.12 (webpack)
+apps/web build:   Creating an optimized production build ...
+workers/invoice build: Done
+packages/shared build: Done
+apps/web build: ✓ Compiled successfully in 3.2s
+apps/web build:   Running TypeScript ...
+apps/web build:   Finished TypeScript in 4.8s ...
+apps/web build:   Collecting page data using 7 workers ...
+apps/web build:   Generating static pages using 7 workers (0/4) ...
+apps/web build:   Generating static pages using 7 workers (1/4) 
+apps/web build:   Generating static pages using 7 workers (2/4) 
+apps/web build:   Generating static pages using 7 workers (3/4) 
+apps/web build: ✓ Generating static pages using 7 workers (4/4) in 1162ms
+apps/web build:   Finalizing page optimization ...
+apps/web build:   Collecting build traces ...
+apps/web build: Route (app)
+apps/web build: ┌ ○ /
+apps/web build: ├ ○ /_not-found
+apps/web build: ├ ƒ /auth/[action]
+apps/web build: ├ ƒ /gateway/[...path]
+apps/web build: └ ○ /owner
+apps/web build: ○  (Static)   prerendered as static content
+apps/web build: ƒ  (Dynamic)  server-rendered on demand
+apps/web build: Done
+apps/api build$ tsc -p tsconfig.json
+apps/api build: Done

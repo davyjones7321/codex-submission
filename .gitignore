@@ -14,6 +14,7 @@ __pycache__/
 .env.*
 !.env.example
 *.log
+!codex-evidence-pack/**/*.log
 Thumbs.db
 Desktop.ini
 .DS_Store

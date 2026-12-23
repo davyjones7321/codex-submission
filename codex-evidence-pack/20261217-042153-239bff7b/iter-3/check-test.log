@@ -1,0 +1,767 @@
+
+> agent-store-india@0.0.0 test C:\Users\DavyJ\Desktop\agent-store
+> node --test tests/run-cycle.test.mjs && pnpm -r --if-present run test && node db/tests/run-postgres.mjs
+
+✔ revision reaches the next Coder, then a verified pass ends the loop (7687.2884ms)
+✔ three unsuccessful iterations stop with a nonzero exit (3823.9248ms)
+✔ red test evidence overrides a model pass (2208.9188ms)
+✔ post-red test evidence overrides a model pass (2553.9637ms)
+✔ malformed stops before Optimizer and cannot reuse an old review (1858.3072ms)
+✔ no-report stops before Optimizer and cannot reuse an old review (1796.9276ms)
+✔ cli-error stops before Optimizer and cannot reuse an old review (1792.8168ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 22478.362
+Scope: 4 of 5 workspace projects
+workers/invoice test$ node python.mjs -m unittest discover -s tests -v
+apps/web test$ node --test test/*.test.mjs
+packages/shared test$ tsc -p tsconfig.json && node --test test/*.test.mjs
+workers/invoice test: test_cited_legal_name_must_match_the_source_line (test_invoice.InvoiceTest.test_cited_legal_name_must_match_the_source_line) ... ok
+workers/invoice test: test_exact_decimal_rates_and_signed_adjustments (test_invoice.InvoiceTest.test_exact_decimal_rates_and_signed_adjustments) ... ok
+workers/invoice test: test_gstin_and_state (test_invoice.InvoiceTest.test_gstin_and_state) ... ok
+workers/invoice test: test_hidden_amount_cannot_disagree_with_visible_amount (test_invoice.InvoiceTest.test_hidden_amount_cannot_disagree_with_visible_amount) ... ok
+workers/invoice test: test_math_tolerance_and_source_evidence (test_invoice.InvoiceTest.test_math_tolerance_and_source_evidence) ... ok
+workers/invoice test: test_one_page_with_inert_instruction (test_invoice.InvoiceTest.test_one_page_with_inert_instruction) ... ok
+workers/invoice test: test_png_and_jpeg_ocr (test_invoice.InvoiceTest.test_png_and_jpeg_ocr) ... ok
+workers/invoice test: test_png_must_end_at_its_first_parsed_iend (test_invoice.InvoiceTest.test_png_must_end_at_its_first_parsed_iend) ... ok
+workers/invoice test: test_rejected_inputs (test_invoice.InvoiceTest.test_rejected_inputs) ... ok
+workers/invoice test: test_reverse_charge_note_overrides_a_negative_flag (test_invoice.InvoiceTest.test_reverse_charge_note_overrides_a_negative_flag) ... ok
+workers/invoice test: test_reverse_charge_parses_the_trimmed_value (test_invoice.InvoiceTest.test_reverse_charge_parses_the_trimmed_value) ... ok
+packages/shared test: ✔ compiles every published REST, tool and MCP schema with strict Ajv (302.2825ms)
+packages/shared test: ✔ REST and MCP enforce the same invoice submission boundaries (22.984ms)
+packages/shared test: ✔ free MCP discovery and balance accept only declared arguments (3.1006ms)
+packages/shared test: ✔ REST and MCP require bare hyphenated UUIDs for submit and status (3.0393ms)
+packages/shared test: ✔ REST and MCP accept the same HTTPS DNS host and port syntax (8.8377ms)
+packages/shared test: ✔ receipt union preserves held amounts through success, expiry and redaction (202.199ms)
+packages/shared test: ✔ invoice requires nested source fields and preserves signed money and decimal strings (12.6727ms)
+packages/shared test: ✔ REST support contracts enforce money, upload, pack, cursor and key shapes (9.4032ms)
+packages/shared test: ✔ REST owner refund and spend policy contracts enforce the pilot limits (6.4329ms)
+packages/shared test: ✔ canonical request digest is keyed, recursive and independent of transport or property order (109.3042ms)
+packages/shared test: ✔ canonicalisation rejects values outside the validated JSON representation (93.9795ms)
+packages/shared test: ✔ IST budget date rolls at 18:30 UTC through month, leap-day and year boundaries (49.6076ms)
+packages/shared test: ℹ tests 12
+packages/shared test: ℹ suites 0
+packages/shared test: ℹ pass 12
+packages/shared test: ℹ fail 0
+packages/shared test: ℹ cancelled 0
+packages/shared test: ℹ skipped 0
+packages/shared test: ℹ todo 0
+packages/shared test: ℹ duration_ms 3016.256
+packages/shared test: Done
+apps/web test: ✔ sandboxed Razorpay Checkout cannot read owner secrets and returns to order status (13351.6653ms)
+apps/web test: ✔ the dashboard forwards only owner operations (128.2064ms)
+apps/web test: ℹ tests 2
+apps/web test: ℹ suites 0
+apps/web test: ℹ pass 2
+apps/web test: ℹ fail 0
+apps/web test: ℹ cancelled 0
+apps/web test: ℹ skipped 0
+apps/web test: ℹ todo 0
+apps/web test: ℹ duration_ms 14068.2366
+apps/web test: Done
+workers/invoice test: test_rotated_raster_evidence_uses_display_coordinates (test_invoice.InvoiceTest.test_rotated_raster_evidence_uses_display_coordinates) ... ok
+workers/invoice test: test_three_physical_pages_include_blank (test_invoice.InvoiceTest.test_three_physical_pages_include_blank) ... ok
+workers/invoice test: test_unaccounted_visible_lines_fail (test_invoice.InvoiceTest.test_unaccounted_visible_lines_fail) ... ok
+workers/invoice test: test_unrelated_notes_page (test_invoice.InvoiceTest.test_unrelated_notes_page) ... ok
+workers/invoice test: ----------------------------------------------------------------------
+workers/invoice test: Ran 15 tests in 11.959s
+workers/invoice test: OK
+workers/invoice test: Done
+apps/api test$ tsc -p tsconfig.json && node --test test/invoice-worker.test.mjs test/owner-auth.test.mjs && node ../../db/tests/run-postgres.mjs --api
+apps/api test: ✔ worker child invocation bounds execution time, output and inherited environment (477.4145ms)
+apps/api test: ✔ parent cancellation aborts the child and a later call gets a fresh process (138.6137ms)
+apps/api test: ✔ verification rejects changed source values and missing critical locations (7.1295ms)
+apps/api test: ✔ verification rejects invalid GSTINs and state mismatches even when replay agrees (1.747ms)
+apps/api test: ✔ verification requires source locations for nonzero cess even when replay agrees (2.077ms)
+apps/api test: ✔ verification requires the printed SGST or UTGST kind and its location even when replay agrees (2.4614ms)
+apps/api test: ✔ verification enforces the tax buckets for both intra-state and inter-state supply (4.536ms)
+apps/api test: ✔ verification recomputes fractional-paisa tax and requires passing checks (62.2742ms)
+apps/api test: ✔ Kata launcher waits for forced guest removal before the next tenant runs (2356.4014ms)
+apps/api test: ✔ Kata launcher quarantines capacity when guest removal fails (387.7359ms)
+apps/api test: ﹣ live Kata timeout destroys a running probe guest and its scratch (0.2224ms) # INVOICE_KATA_PROBE_IMAGE is unset
+apps/api test: ✔ OIDC exchanges the PKCE code and accepts only a verified, CSRF-bound owner session (392.0535ms)
+apps/api test: ℹ tests 12
+apps/api test: ℹ suites 0
+apps/api test: ℹ pass 11
+apps/api test: ℹ fail 0
+apps/api test: ℹ cancelled 0
+apps/api test: ℹ skipped 1
+apps/api test: ℹ todo 0
+apps/api test: ℹ duration_ms 4131.2845
+apps/api test: The files belonging to this database system will be owned by user "DavyJ".
+apps/api test: This user must also own the server process.
+apps/api test: The database cluster will be initialized with locale "C".
+apps/api test: The default text search configuration will be set to "english".
+apps/api test: Data page checksums are disabled.
+apps/api test: creating directory C:/Users/DavyJ/AppData/Local/Temp/agent-store-postgres-6nP8Jb/data ... ok
+apps/api test: creating subdirectories ... ok
+apps/api test: selecting dynamic shared memory implementation ... windows
+apps/api test: selecting default "max_connections" ... 100
+apps/api test: selecting default "shared_buffers" ... 128MB
+apps/api test: selecting default time zone ... Asia/Calcutta
+apps/api test: creating configuration files ... ok
+apps/api test: running bootstrap script ... ok
+apps/api test: performing post-bootstrap initialization ... ok
+apps/api test: syncing data to disk ... ok
+apps/api test: Success. You can now start the database server using:
+apps/api test:     ^"C^:^\Program^ Files^\PostgreSQL^\17^\bin^\pg^_ctl^" -D ^"C^:^\Users^\DavyJ^\AppData^\Local^\Temp^\agent^-store^-postgres^-6nP8Jb^\data^" -l logfile start
+apps/api test: waiting for server to start.... done
+apps/api test: server started
+apps/api test: CREATE DATABASE
+apps/api test: PostgreSQL migrations/001_initial.sql
+apps/api test: BEGIN
+apps/api test: CREATE DOMAIN
+apps/api test: CREATE DOMAIN
+apps/api test: CREATE DOMAIN
+apps/api test: CREATE FUNCTION
+apps/api test: CREATE TABLE
+apps/api test: CREATE TABLE
+apps/api test: CREATE TABLE
+apps/api test: CREATE TABLE
+apps/api test: CREATE FUNCTION
+apps/api test: CREATE TRIGGER
+apps/api test: CREATE TABLE
+apps/api test: CREATE TABLE
+apps/api test: CREATE TABLE
+apps/api test: CREATE INDEX
+apps/api test: CREATE INDEX
+apps/api test: CREATE TYPE
+apps/api test: CREATE TABLE
+apps/api test: CREATE INDEX
+apps/api test: CREATE INDEX
+apps/api test: CREATE INDEX
+apps/api test: CREATE TABLE
+apps/api test: CREATE INDEX
+apps/api test: CREATE FUNCTION
+apps/api test: CREATE TRIGGER
+apps/api test: CREATE TABLE
+apps/api test: CREATE INDEX
+apps/api test: CREATE FUNCTION
+apps/api test: CREATE TRIGGER
+apps/api test: CREATE TABLE
+apps/api test: CREATE INDEX
+apps/api test: CREATE TABLE
+apps/api test: CREATE TABLE
+apps/api test: CREATE INDEX
+apps/api test: CREATE TABLE
+apps/api test: CREATE INDEX
+apps/api test: CREATE TABLE
+apps/api test: CREATE TABLE
+apps/api test: CREATE INDEX
+apps/api test: CREATE TABLE
+apps/api test: CREATE INDEX
+apps/api test: CREATE FUNCTION
+apps/api test: CREATE TRIGGER
+apps/api test: CREATE TABLE
+apps/api test: CREATE TABLE
+apps/api test: CREATE INDEX
+apps/api test: CREATE TABLE
+apps/api test: CREATE TYPE
+apps/api test: CREATE TABLE
+apps/api test: CREATE INDEX
+apps/api test: CREATE TABLE
+apps/api test: CREATE INDEX
+apps/api test: CREATE TABLE
+apps/api test: CREATE INDEX
+apps/api test: CREATE INDEX
+apps/api test: CREATE INDEX
+apps/api test: CREATE FUNCTION
+apps/api test: CREATE TRIGGER
+apps/api test: CREATE FUNCTION
+apps/api test: CREATE TRIGGER
+apps/api test: CREATE FUNCTION
+apps/api test: CREATE TRIGGER
+apps/api test: CREATE TABLE
+apps/api test: CREATE TABLE
+apps/api test: CREATE TABLE
+apps/api test: CREATE FUNCTION
+apps/api test: CREATE TRIGGER
+apps/api test: CREATE TRIGGER
+apps/api test: CREATE FUNCTION
+apps/api test: CREATE TRIGGER
+apps/api test: CREATE TRIGGER
+apps/api test: CREATE FUNCTION
+apps/api test: CREATE TRIGGER
+apps/api test: CREATE FUNCTION
+apps/api test: CREATE TRIGGER
+apps/api test: CREATE FUNCTION
+apps/api test: CREATE TRIGGER
+apps/api test: CREATE TRIGGER
+apps/api test: CREATE TRIGGER
+apps/api test: CREATE FUNCTION
+apps/api test: CREATE TRIGGER
+apps/api test: CREATE TRIGGER
+apps/api test: CREATE TRIGGER
+apps/api test: CREATE TRIGGER
+apps/api test: CREATE FUNCTION
+apps/api test: CREATE TRIGGER
+apps/api test: CREATE FUNCTION
+apps/api test: CREATE TRIGGER
+apps/api test: CREATE TRIGGER
+apps/api test: CREATE FUNCTION
+apps/api test: CREATE TRIGGER
+apps/api test: CREATE FUNCTION
+apps/api test: CREATE FUNCTION
+apps/api test: REVOKE
+apps/api test: REVOKE
+apps/api test: REVOKE
+apps/api test: REVOKE
+apps/api test: REVOKE
+apps/api test: REVOKE
+apps/api test: REVOKE
+apps/api test: REVOKE
+apps/api test: REVOKE
+apps/api test: DO
+apps/api test: ALTER TABLE
+apps/api test: CREATE POLICY
+apps/api test: COMMIT
+apps/api test: PostgreSQL migrations/002_api_runtime.sql
+apps/api test: BEGIN
+apps/api test: ALTER TABLE
+apps/api test: ALTER TABLE
+apps/api test: CREATE INDEX
+apps/api test: ALTER TABLE
+apps/api test: CREATE FUNCTION
+apps/api test: CREATE FUNCTION
+apps/api test: CREATE FUNCTION
+apps/api test: CREATE FUNCTION
+apps/api test: CREATE FUNCTION
+apps/api test: CREATE FUNCTION
+apps/api test: CREATE FUNCTION
+apps/api test: CREATE FUNCTION
+apps/api test: CREATE FUNCTION
+apps/api test: CREATE FUNCTION
+apps/api test: REVOKE
+apps/api test: DO
+apps/api test: GRANT
+apps/api test: GRANT
+apps/api test: GRANT
+apps/api test: GRANT
+apps/api test: GRANT
+apps/api test: GRANT
+apps/api test: GRANT
+apps/api test: GRANT
+apps/api test: GRANT
+apps/api test: GRANT
+apps/api test: GRANT
+apps/api test: GRANT
+apps/api test: GRANT
+apps/api test: GRANT
+apps/api test: GRANT
+apps/api test: COMMIT
+apps/api test: PostgreSQL migrations/003_invoice_catalogue.sql
+apps/api test: BEGIN
+apps/api test: INSERT 0 1
+apps/api test: COMMIT
+apps/api test: PostgreSQL migrations/004_owner_payments.sql
+apps/api test: BEGIN
+apps/api test: DO
+apps/api test: GRANT
+apps/api test: ALTER TABLE
+apps/api test: ALTER TABLE
+apps/api test: ALTER TABLE
+apps/api test: ALTER TABLE
+apps/api test: ALTER TABLE
+apps/api test: CREATE INDEX
+apps/api test: CREATE INDEX
+apps/api test: CREATE INDEX
+apps/api test: CREATE INDEX
+apps/api test: CREATE INDEX
+apps/api test: DO
+apps/api test: GRANT
+apps/api test: GRANT
+apps/api test: GRANT
+apps/api test: GRANT
+apps/api test: GRANT
+apps/api test: GRANT
+apps/api test: GRANT
+apps/api test: CREATE SEQUENCE
+apps/api test: GRANT
+apps/api test: GRANT
+apps/api test: GRANT
+apps/api test: GRANT
+apps/api test: GRANT
+apps/api test: GRANT
+apps/api test: GRANT
+apps/api test: CREATE FUNCTION
+apps/api test: CREATE FUNCTION
+apps/api test: CREATE FUNCTION
+apps/api test: REVOKE
+apps/api test: GRANT
+apps/api test: CREATE FUNCTION
+apps/api test: REVOKE
+apps/api test: GRANT
+apps/api test: GRANT
+apps/api test: COMMIT
+apps/api test: PostgreSQL migrations/005_reconciliation.sql
+apps/api test: BEGIN
+apps/api test: ALTER TABLE
+apps/api test: ALTER TABLE
+apps/api test: CREATE TABLE
+apps/api test: CREATE TABLE
+apps/api test: GRANT
+apps/api test: GRANT
+apps/api test: CREATE TABLE
+apps/api test: GRANT
+apps/api test: CREATE FUNCTION
+apps/api test: REVOKE
+apps/api test: GRANT
+apps/api test: COMMIT
+apps/api test: PostgreSQL migrations/006_source_refund_accounting.sql
+apps/api test: BEGIN
+apps/api test: CREATE FUNCTION
+apps/api test: COMMIT
+apps/api test: PostgreSQL migrations/007_refund_billing.sql
+apps/api test: BEGIN
+apps/api test: ALTER TABLE
+apps/api test: GRANT
+apps/api test: ALTER TABLE
+apps/api test: INSERT 0 0
+apps/api test: CREATE INDEX
+apps/api test: COMMIT
+apps/api test: ▶ owner purchase, verified capture and source refund share one ledger with invoice admissions
+apps/api test:   ✔ a rejected refund recovers a missed external refund before releasing the reservation (160.39ms)
+apps/api test:   ✔ cumulative external refunds reverse the entire entitlement, and funding redelivery detects a missed refund (208.9237ms)
+apps/api test:   ✔ an unmatched processed refund escalates once after the recovery window (63.67ms)
+apps/api test:   ✔ an external reversal and an owner refund together refund exactly the original purchase (128.6603ms)
+apps/api test:   ✔ lost disputes use the verified debit and quarantine invalid debit amounts once (127.1812ms)
+apps/api test:   ✔ key revocation fences both leases when only one hold can be released (264.4085ms)
+apps/api test:   ✔ a signed lost dispute persists and fences spending when a hold cannot be released (201.3633ms)
+apps/api test:   ✔ a lost dispute preserves the freeze and reconciliation case when reversal posting fails (108.8848ms)
+apps/api test:   ✔ the late-payment deadline alerts once despite repeated provider lookup failures (65.3428ms)
+apps/api test: ✔ owner purchase, verified capture and source refund share one ledger with invoice admissions (5171.1685ms)
+apps/api test: ✔ daily reconciliation detects a run attributed to the wrong purchase lot (155.7489ms)
+apps/api test: ✔ 100 concurrent distinct admissions against 1,000 paise yield four captures and 96 insufficient-credit declines (3395.4699ms)
+apps/api test: ✔ lost REST response and 100 cross-transport retries preserve the single run and capture (1134.0746ms)
+apps/api test: ✔ issuing key, UUID, scope, allowlist, cap and payload boundaries apply on both transports (231.4239ms)
+apps/api test: ✔ usage-only keys can read their own receipt metadata and cannot read results or foreign cursors (270.1539ms)
+apps/api test: ✔ midnight rollover converts the original day without consuming today's budget (143.1888ms)
+apps/api test: ✔ expired leases, uncertain dispatch, freeze and the five-second deadline sweep fence stale work (5305.2544ms)
+apps/api test: ✔ a source refund racing admission can reserve the same credit only once (59.4479ms)
+apps/api test: ✔ the trusted gate and authorised page ceiling both fail closed (283.6575ms)
+apps/api test: ✔ default throttles count rejected admissions and enforce open-run caps (304.1001ms)
+apps/api test: ✔ the shipped server gates admission and dispatches, independently verifies and settles a fabricated PDF (4371.6906ms)
+apps/api test: ✔ the shipped adapter processes Python fixtures through the hosted invoice route (23790.1411ms)
+apps/api test: ℹ one: accepted, 250 paise captured, 1000 paise released
+apps/api test: ℹ three: accepted, 750 paise captured, 500 paise released
+apps/api test: ℹ rotated: accepted, 250 paise captured, 1000 paise released
+apps/api test: ℹ notes: unsupported, 0 paise captured, 1250 paise released, no stored result
+apps/api test: ℹ concatenated-png: unsupported, 0 paise captured, 1250 paise released, no stored result
+apps/api test: ℹ math: needs_review, 0 paise captured, 1250 paise released, no stored result
+apps/api test: ℹ discrepant: needs_review, 0 paise captured, 1250 paise released, no stored result
+apps/api test: ℹ six: unsupported, 0 paise captured, 1250 paise released, no stored result
+apps/api test: ✔ the hosted invoice route settles explicit reverse-charge flags according to their answers (26238.4893ms)
+apps/api test: ℹ reverse-charge: unsupported, 0 paise captured, 1250 paise released, no stored result
+apps/api test: ℹ reverse-charge-flag: unsupported, 0 paise captured, 1250 paise released, no stored result
+apps/api test: ℹ reverse-charge-applicable: unsupported, 0 paise captured, 1250 paise released, no stored result
+apps/api test: ℹ reverse-charge-subject: unsupported, 0 paise captured, 1250 paise released, no stored result
+apps/api test: ℹ reverse-charge-subject-short: unsupported, 0 paise captured, 1250 paise released, no stored result
+apps/api test: ℹ reverse-charge-equals: unsupported, 0 paise captured, 1250 paise released, no stored result
+apps/api test: ℹ reverse-charge-dash: unsupported, 0 paise captured, 1250 paise released, no stored result
+apps/api test: ℹ reverse-charge-after-terms: unsupported, 0 paise captured, 1250 paise released, no stored result
+apps/api test: ℹ reverse-charge-subject-after-terms: unsupported, 0 paise captured, 1250 paise released, no stored result
+apps/api test: ℹ reverse-charge-explicit-no: accepted, 250 paise captured, 1000 paise released
+apps/api test: ✔ trusted finalisation releases the entire hold when worker evidence or a legal name is altered (3029.4312ms)
+apps/api test: ✔ trusted finalisation rejects repeatable accounting, GSTIN, tax evidence and supply tax errors and failed critical checks (2198.8516ms)
+apps/api test: ℹ intraStateIgst: needs_review, 0 paise captured, 1250 paise released, no stored result
+apps/api test: ℹ missingLocalTaxKind: needs_review, 0 paise captured, 1250 paise released, no stored result
+apps/api test: ℹ missingLocalTaxKindLocation: needs_review, 0 paise captured, 1250 paise released, no stored result
+apps/api test: ✔ the coordinator purges due bound uploads and records deletion for two tenants (192.4063ms)
+apps/api test: ✔ the next five-second tick releases another tenant's overdue hold while deletion is pending (490.3977ms)
+apps/api test: ✔ a new storage generation leaves deletion pending until the owning store sweeps (108.7652ms)
+apps/api test: ✔ database backup and restore retain opaque bindings without recovering purged upload bytes (3174.9562ms)
+apps/api test: ℹ tests 29
+apps/api test: ℹ suites 0
+apps/api test: ℹ pass 29
+apps/api test: ℹ fail 0
+apps/api test: ℹ cancelled 0
+apps/api test: ℹ skipped 0
+apps/api test: ℹ todo 0
+apps/api test: ℹ duration_ms 85951.14
+apps/api test: waiting for server to shut down........ done
+apps/api test: server stopped
+apps/api test: Done
+The files belonging to this database system will be owned by user "DavyJ".
+This user must also own the server process.
+
+The database cluster will be initialized with locale "C".
+The default text search configuration will be set to "english".
+
+Data page checksums are disabled.
+
+creating directory C:/Users/DavyJ/AppData/Local/Temp/agent-store-postgres-0ypyzc/data ... ok
+creating subdirectories ... ok
+selecting dynamic shared memory implementation ... windows
+selecting default "max_connections" ... 100
+selecting default "shared_buffers" ... 128MB
+selecting default time zone ... Asia/Calcutta
+creating configuration files ... ok
+running bootstrap script ... ok
+performing post-bootstrap initialization ... ok
+syncing data to disk ... ok
+
+Success. You can now start the database server using:
+
+    ^"C^:^\Program^ Files^\PostgreSQL^\17^\bin^\pg^_ctl^" -D ^"C^:^\Users^\DavyJ^\AppData^\Local^\Temp^\agent^-store^-postgres^-0ypyzc^\data^" -l logfile start
+
+waiting for server to start.... done
+server started
+CREATE DATABASE
+PostgreSQL migrations/001_initial.sql
+BEGIN
+CREATE DOMAIN
+CREATE DOMAIN
+CREATE DOMAIN
+CREATE FUNCTION
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE TYPE
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TABLE
+CREATE INDEX
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE TYPE
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE FUNCTION
+REVOKE
+REVOKE
+REVOKE
+REVOKE
+REVOKE
+REVOKE
+REVOKE
+REVOKE
+REVOKE
+DO
+ALTER TABLE
+CREATE POLICY
+COMMIT
+PostgreSQL migrations/002_api_runtime.sql
+BEGIN
+ALTER TABLE
+ALTER TABLE
+CREATE INDEX
+ALTER TABLE
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+REVOKE
+DO
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+COMMIT
+PostgreSQL migrations/003_invoice_catalogue.sql
+BEGIN
+INSERT 0 1
+COMMIT
+PostgreSQL migrations/004_owner_payments.sql
+BEGIN
+DO
+GRANT
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+DO
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+CREATE SEQUENCE
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+GRANT
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+REVOKE
+GRANT
+GRANT
+COMMIT
+PostgreSQL migrations/005_reconciliation.sql
+BEGIN
+ALTER TABLE
+ALTER TABLE
+CREATE TABLE
+CREATE TABLE
+GRANT
+GRANT
+CREATE TABLE
+GRANT
+CREATE FUNCTION
+REVOKE
+GRANT
+COMMIT
+PostgreSQL migrations/006_source_refund_accounting.sql
+BEGIN
+CREATE FUNCTION
+COMMIT
+PostgreSQL migrations/007_refund_billing.sql
+BEGIN
+ALTER TABLE
+GRANT
+ALTER TABLE
+INSERT 0 0
+CREATE INDEX
+COMMIT
+PostgreSQL tests/001_initial.sql
+BEGIN
+CREATE ROLE
+GRANT
+DO
+SET CONSTRAINTS
+v1 wire fixture {"receipt" : {"run_id" : "449eb043-dda7-44ab-9c33-b03e5570bcd9", "tool_id" : "in.web.clean_read", "version" : 1, "state" : "failed", "outcome" : "no_content", "hold_paise" : 100, "reserved_paise" : 0, "charged_paise" : 0, "released_paise" : 100, "billed_units" : 0, "reason_codes" : ["provider_error","source_conflict"]}, "submission" : {"tool_id" : "in.gst_invoice.extract", "version" : 1, "max_price_paise" : 1250, "idempotency_key" : "1744b247-68ae-4973-b01c-884f00e465cd", "payload" : {"upload_id" : "5ee99b22-ddbf-43aa-ba29-75e5768abb6d", "max_pages" : 5}}, "invoice_run_id" : "b027105c-6e08-4de1-a7b9-a3225d30a078"}
+DO
+CREATE ROLE
+GRANT
+              set_config              |              set_config              
+--------------------------------------+--------------------------------------
+ cd9484aa-9ade-499e-af23-03b0b1d47aca | e97e8612-40dc-4b64-aef9-c0de246d056c
+(1 row)
+
+SET
+DO
+RESET
+DO
+ROLLBACK
+PostgreSQL tests/002_api_runtime.sql
+BEGIN
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+            fund_purchase             
+--------------------------------------
+ eecf06de-0599-41f9-a78d-c70d8cfcc06c
+(1 row)
+
+UPDATE 1
+SET
+DO
+              set_config              
+--------------------------------------
+ a2925ee8-f2f9-4a5c-a670-0a4f951a34a4
+(1 row)
+
+ ?column? 
+----------
+        1
+(1 row)
+
+ ?column? 
+----------
+        1
+(1 row)
+
+ unit_price_paise | max_units 
+------------------+-----------
+              250 |         5
+(1 row)
+
+INSERT 0 1
+INSERT 0 1
+UPDATE 1
+ api_reserve_run 
+-----------------
+ 
+(1 row)
+
+INSERT 0 1
+SET CONSTRAINTS
+SET CONSTRAINTS
+RESET
+SET
+DO
+ ?column? 
+----------
+        1
+(1 row)
+
+ ?column? 
+----------
+        1
+        1
+(2 rows)
+
+ ?column? 
+----------
+        1
+(1 row)
+
+ ?column? 
+----------
+        1
+(1 row)
+
+INSERT 0 1
+ coordinator_post_run 
+----------------------
+ 
+(1 row)
+
+UPDATE 1
+UPDATE 1
+SET CONSTRAINTS
+RESET
+DO
+UPDATE 1
+SET
+ set_config 
+------------
+ 
+(1 row)
+
+              account_id              |              upload_id               |                              object_version                               
+--------------------------------------+--------------------------------------+---------------------------------------------------------------------------
+ a2925ee8-f2f9-4a5c-a670-0a4f951a34a4 | 6a6fc126-d855-4513-9170-e86d6b0fbc0c | 36737753-f057-403a-9c08-40fd3bd678eb:9fd6d118-94cf-4233-9b55-1d04fe863935
+(1 row)
+
+ coordinator_finish_upload_purge 
+---------------------------------
+ 
+(1 row)
+
+              set_config              
+--------------------------------------
+ a2925ee8-f2f9-4a5c-a670-0a4f951a34a4
+(1 row)
+
+SET CONSTRAINTS
+ coordinator_prepare_upload_purge 
+----------------------------------
+ t
+(1 row)
+
+SET CONSTRAINTS
+ coordinator_finish_upload_purge 
+---------------------------------
+ 
+(1 row)
+
+RESET
+DO
+ROLLBACK
+PostgreSQL v1 terminal outcome compatibility
+["accepted","needs_review","unsupported","blocked","no_content","failed","cancelled","timed_out"]
+waiting for server to shut down..... done
+server stopped

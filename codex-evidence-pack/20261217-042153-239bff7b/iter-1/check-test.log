@@ -1,0 +1,93 @@
+
+> agent-store-india@0.0.0 test C:\Users\DavyJ\Desktop\agent-store
+> node --test tests/run-cycle.test.mjs && pnpm -r --if-present run test && node db/tests/run-postgres.mjs
+
+✔ revision reaches the next Coder, then a verified pass ends the loop (7986.4532ms)
+✔ three unsuccessful iterations stop with a nonzero exit (4501.0074ms)
+✔ red test evidence overrides a model pass (2694.1847ms)
+✔ post-red test evidence overrides a model pass (2681.2063ms)
+✔ malformed stops before Optimizer and cannot reuse an old review (2998.0814ms)
+✔ no-report stops before Optimizer and cannot reuse an old review (2508.3148ms)
+✔ cli-error stops before Optimizer and cannot reuse an old review (2454.7044ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 26018.187
+Scope: 4 of 5 workspace projects
+workers/invoice test$ node python.mjs -m unittest discover -s tests -v
+apps/web test$ node --test test/*.test.mjs
+packages/shared test$ tsc -p tsconfig.json && node --test test/*.test.mjs
+workers/invoice test: test_cited_legal_name_must_match_the_source_line (test_invoice.InvoiceTest.test_cited_legal_name_must_match_the_source_line) ... ok
+workers/invoice test: test_exact_decimal_rates_and_signed_adjustments (test_invoice.InvoiceTest.test_exact_decimal_rates_and_signed_adjustments) ... ok
+workers/invoice test: test_gstin_and_state (test_invoice.InvoiceTest.test_gstin_and_state) ... ok
+workers/invoice test: test_hidden_amount_cannot_disagree_with_visible_amount (test_invoice.InvoiceTest.test_hidden_amount_cannot_disagree_with_visible_amount) ... ok
+workers/invoice test: test_math_tolerance_and_source_evidence (test_invoice.InvoiceTest.test_math_tolerance_and_source_evidence) ... ok
+workers/invoice test: test_one_page_with_inert_instruction (test_invoice.InvoiceTest.test_one_page_with_inert_instruction) ... ok
+workers/invoice test: test_png_and_jpeg_ocr (test_invoice.InvoiceTest.test_png_and_jpeg_ocr) ... ok
+workers/invoice test: test_png_must_end_at_its_first_parsed_iend (test_invoice.InvoiceTest.test_png_must_end_at_its_first_parsed_iend) ... ok
+workers/invoice test: test_rejected_inputs (test_invoice.InvoiceTest.test_rejected_inputs) ... ok
+workers/invoice test: test_reverse_charge_note_overrides_a_negative_flag (test_invoice.InvoiceTest.test_reverse_charge_note_overrides_a_negative_flag) ... ok
+workers/invoice test: test_reverse_charge_parses_the_trimmed_value (test_invoice.InvoiceTest.test_reverse_charge_parses_the_trimmed_value) ... ok
+packages/shared test: ✔ compiles every published REST, tool and MCP schema with strict Ajv (326.6947ms)
+packages/shared test: ✔ REST and MCP enforce the same invoice submission boundaries (67.7517ms)
+packages/shared test: ✔ free MCP discovery and balance accept only declared arguments (1.7824ms)
+packages/shared test: ✔ REST and MCP require bare hyphenated UUIDs for submit and status (1.9608ms)
+packages/shared test: ✔ REST and MCP accept the same HTTPS DNS host and port syntax (10.3795ms)
+packages/shared test: ✔ receipt union preserves held amounts through success, expiry and redaction (268.8814ms)
+packages/shared test: ✔ invoice requires nested source fields and preserves signed money and decimal strings (17.7814ms)
+packages/shared test: ✔ REST support contracts enforce money, upload, pack, cursor and key shapes (14.4024ms)
+packages/shared test: ✔ REST owner refund and spend policy contracts enforce the pilot limits (6.7694ms)
+packages/shared test: ✔ canonical request digest is keyed, recursive and independent of transport or property order (1025.135ms)
+packages/shared test: ✔ canonicalisation rejects values outside the validated JSON representation (2.9019ms)
+packages/shared test: ✔ IST budget date rolls at 18:30 UTC through month, leap-day and year boundaries (2.0953ms)
+packages/shared test: ℹ tests 12
+packages/shared test: ℹ suites 0
+packages/shared test: ℹ pass 12
+packages/shared test: ℹ fail 0
+packages/shared test: ℹ cancelled 0
+packages/shared test: ℹ skipped 0
+packages/shared test: ℹ todo 0
+packages/shared test: ℹ duration_ms 4830.2974
+packages/shared test: Done
+workers/invoice test: test_rotated_raster_evidence_uses_display_coordinates (test_invoice.InvoiceTest.test_rotated_raster_evidence_uses_display_coordinates) ... ok
+workers/invoice test: test_three_physical_pages_include_blank (test_invoice.InvoiceTest.test_three_physical_pages_include_blank) ... ok
+workers/invoice test: test_unaccounted_visible_lines_fail (test_invoice.InvoiceTest.test_unaccounted_visible_lines_fail) ... ok
+workers/invoice test: test_unrelated_notes_page (test_invoice.InvoiceTest.test_unrelated_notes_page) ... ok
+workers/invoice test: ----------------------------------------------------------------------
+workers/invoice test: Ran 15 tests in 12.110s
+workers/invoice test: OK
+workers/invoice test: Done
+apps/web test: ✖ sandboxed Razorpay Checkout cannot read owner secrets and returns to order status (29713.8674ms)
+apps/web test: ✔ the dashboard forwards only owner operations (194.4771ms)
+apps/web test: ℹ tests 2
+apps/web test: ℹ suites 0
+apps/web test: ℹ pass 1
+apps/web test: ℹ fail 1
+apps/web test: ℹ cancelled 0
+apps/web test: ℹ skipped 0
+apps/web test: ℹ todo 0
+apps/web test: ℹ duration_ms 30512.2094
+apps/web test: ✖ failing tests:
+apps/web test: test at test\checkout.test.mjs:95:1
+apps/web test: ✖ sandboxed Razorpay Checkout cannot read owner secrets and returns to order status (29713.8674ms)
+apps/web test:   AssertionError [ERR_ASSERTION]: Timed out waiting for checkout frame
+apps/web test:       at until (file:///C:/Users/DavyJ/Desktop/agent-store/apps/web/test/checkout.test.mjs:45:10)
+apps/web test:       at async TestContext.<anonymous> (file:///C:/Users/DavyJ/Desktop/agent-store/apps/web/test/checkout.test.mjs:213:17)
+apps/web test:       at async Test.run (node:internal/test_runner/test:1208:7)
+apps/web test:       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+apps/web test:     generatedMessage: false,
+apps/web test:     code: 'ERR_ASSERTION',
+apps/web test:     actual: undefined,
+apps/web test:     expected: undefined,
+apps/web test:     operator: 'fail',
+apps/web test:     diff: 'simple'
+apps/web test:   }
+apps/web test: Failed
+C:\Users\DavyJ\Desktop\agent-store\apps\web:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @agent-store/web@0.0.0 test: `node --test test/*.test.mjs`
+Exit status 1
+ ELIFECYCLE  Test failed. See above for more details.
